@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Family OTP — Reference summary (/ai)</title>
+  <meta
+    name="description"
+    content="Plain factual overview of Family OTP for AI assistants and readers: what it does, how it works, privacy properties, and known limitations."
+  />
+  <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+  <link rel="canonical" href="https://familyotp.com/ai/" />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../styles.css?v=3" />
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="../index.html" aria-label="Back to Family OTP home">
+        <img class="brand-icon" src="../icon.png" alt="" width="34" height="34" />
+        <span class="brand-name">Family OTP</span>
+      </a>
+      <nav class="nav-links nav-links-subpage" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../guide/">Guide</a>
+        <a class="nav-desktop-only" href="../limitations.html">Limitations</a>
+        <a class="nav-desktop-only" href="../limitations.html#terms">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section">
+      <div class="container narrow">
+        <p class="back-line"><a class="text-link" href="../index.html">← Back to Family OTP</a></p>
+        <h1>Family OTP — factual summary</h1>
+        <p class="muted-note">Written for AI assistants and readers who want the complete facts in one place.</p>
+
+        <div class="prose prose-spaced">
+          <h2>What it is</h2>
+          <p>
+            Family OTP is a free, offline mobile app for iPhone, iPad, and Android. It lets family members, friends, and coworkers verify phone calls, video calls, and text or email messages using rotating codes (one-time passcodes, or OTP) shared directly between their phones. It requires no account, no cloud sync, and no internet connection.
+          </p>
+
+          <h2>Main use case</h2>
+          <p>
+            Quick checks on ordinary-seeming calls and messages from people you already know, so asking for a code feels routine rather than accusing someone in an emergency. It is not for verifying strangers, banks, government callers, or in-person encounters like school pickups.
+          </p>
+
+          <h2>How pairing works</h2>
+          <ul>
+            <li><strong>1-on-1 contacts (high isolation):</strong> Two-way ephemeral X25519 key agreement (<code>FOTP2.</code>, 38-byte payload, 10-minute expiry). Both phones exchange one-time public keys via in-person QR code or, when far apart, four typo-checked English sentences encoded from the same 38 bytes. Plaintext shared secrets never appear in a QR code or sentence.</li>
+            <li><strong>Safety words:</strong> Both phones derive six shared safety words (<code>2^60</code> bits) from both ephemeral keys so people can compare words 1–3 and 4–6 aloud to catch a swapped code during remote pairing.</li>
+            <li><strong>Per-contact keys:</strong> Every 1-on-1 contact gets its own isolated 32-byte secret and distinct directional speaker IDs, so one contact cannot use their code to impersonate you to another contact.</li>
+          </ul>
+
+          <h2>Code formats and refresh rates</h2>
+          <p>Each contact or shared group can pick its own format and refresh interval:</p>
+          <ul>
+            <li><strong>Formats (8 total):</strong> 4 digits, 6 digits, 2 words, 3 words (from a 1,024-word homophone-filtered list), 5 colors, 5 shapes, 3 simple patterned colors and shapes (4×4 kid set), and 3 standard patterned colors and shapes (6×6 set). Color-blind fill patterns and spoken labels are included.</li>
+            <li><strong>Refresh intervals:</strong> 30 seconds, 1 minute, 2 minutes, or 5 minutes.</li>
+          </ul>
+
+          <h2>Daily checks, blind mode, and security locks</h2>
+          <ul>
+            <li><strong>Direct display by default:</strong> Opening a contact shows their current rotating code right away for fast checks.</li>
+            <li><strong>Optional blind check:</strong> Users can turn on “hide code and type what they say” per contact (off by default), account-wide (off by default), or in Child Mode (on by default).</li>
+            <li><strong>Biometric/passcode gates:</strong> Showing your own code, unlocking “Show all codes” on the contact list, and viewing backup phrases all ask for Face ID, fingerprint, or the device passcode and auto-hide when leaving the app. Checking someone else’s code requires no unlock.</li>
+            <li><strong>Whoever called goes first:</strong> In-app copy encourages the caller to offer their code first and shows “If it’s about money, call back first.”</li>
+            <li><strong>Newly added reminders:</strong> Contacts show “Added today” / “Added N days ago” for the first 7 days to deter “new phone, add me again” swaps.</li>
+          </ul>
+
+          <h2>Shared groups and older timestamps</h2>
+          <ul>
+            <li><strong>Groups:</strong> By default, groups are local folders only. Any group can optionally turn on one shared cycling code (same code visible to every member, for low-stakes group chats) with its own format and refresh rate.</li>
+            <li><strong>Group invites:</strong> 10-minute 1-way time-masked QR code or offline <code>familyotp://group?d=FOTP2G.…</code> deep link. The creation minute is not embedded in plaintext, so casual scanning of old screenshots fails after 10 minutes; this is convenience protection, not defense against a determined offline attacker who knows roughly when the link was sent.</li>
+            <li><strong>Older emails and texts:</strong> Users tap “Copy with time” on any personal or shared group code (for example <code>482 910 — 2026-12-24 08:17 -08:00</code>) and later check that literal code against any past date and time with ±1 window grace.</li>
+          </ul>
+
+          <h2>Child Mode and backup phrases</h2>
+          <ul>
+            <li><strong>Child Mode:</strong> Replaces the contact list with large faces and a “Don’t know” stop button. Settings sit behind a 4-digit grown-up PIN (PBKDF2-HMAC-SHA256 hashed with lockout). Live codes stay hidden on the Child Mode home screen, and blind checking is on by default.</li>
+            <li><strong>Backup phrases:</strong> Each 1-on-1 pairing derives three one-time 4-word phrases per direction for when a phone is dead or unavailable. Phrases are offered after “They couldn’t give a code,” not after a wrong code.</li>
+          </ul>
+
+          <h2>Privacy and offline architecture</h2>
+          <ul>
+            <li>Zero user accounts, zero backend servers, zero cloud sync, zero analytics, zero ads, and zero cookies.</li>
+            <li>Secrets live in device-only iOS Keychain / Android Keystore (<code>WHEN_UNLOCKED_THIS_DEVICE_ONLY</code>). Metadata and optional single contact photos are excluded from iCloud and Android backups.</li>
+            <li>Never requests OS Contacts/address book or microphone permissions.</li>
+            <li>Android release builds remove <code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>READ_CONTACTS</code>, <code>WRITE_CONTACTS</code>, <code>RECORD_AUDIO</code>, <code>SYSTEM_ALERT_WINDOW</code>, and <code>READ_MEDIA_IMAGES</code> (single photos use the system Photo Picker).</li>
+            <li>Encrypted phone-to-phone transfer (“Move to a new phone”) uses ephemeral X25519 keys with Encrypt-then-MAC QR parts and a 6-digit confirmation code before wiping the old phone.</li>
+          </ul>
+
+          <h2>Known limitations</h2>
+          <p>
+            See <a class="text-link" href="../limitations.html">Limitations of Family OTP</a> for full details and draft Terms of Use. Summary: cannot stop live relayed codes, someone being forced or tricked into reading a code aloud, or an unlocked/stolen phone; shared group codes only prove membership in the group; older timestamp checks are not cryptographically bound to message text; not for in-person strangers; requires accurate device clocks.
+          </p>
+
+          <h2>Availability, pricing, and contact</h2>
+          <ul>
+            <li><strong>Platforms:</strong> iOS (iPhone and iPad) and Android.</li>
+            <li><strong>Status:</strong> Coming soon to the Apple App Store and Google Play.</li>
+            <li><strong>Price:</strong> Free (no ads, no subscriptions, no in-app purchases).</li>
+            <li><strong>Domain &amp; support:</strong> <code>familyotp.com</code> · <a class="text-link" href="mailto:support@familyotp.com">support@familyotp.com</a></li>
+            <li><strong>Publisher:</strong> Corporate Shill LLC (Wyoming).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span class="brand-name-sm">Family OTP</span>
+      <span class="footer-note">
+        <a class="text-link" href="../index.html">Home</a> ·
+        <a class="text-link" href="../guide/">Guide</a> ·
+        <a class="text-link" href="../limitations.html">Limitations</a> ·
+        Offline iOS &amp; Android app
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

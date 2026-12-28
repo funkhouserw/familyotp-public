@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Limitations of Family OTP</title>
+  <meta
+    name="description"
+    content="What Family OTP cannot stop, how shared group codes differ from 1-on-1 codes, and draft terms of use."
+  />
+  <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+  <link rel="canonical" href="https://familyotp.com/limitations.html" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="./index.html" aria-label="Back to Family OTP home">
+        <img class="brand-icon" src="./icon.png" alt="" width="34" height="34" />
+        <span class="brand-name">Family OTP</span>
+      </a>
+      <nav class="nav-links nav-links-subpage" aria-label="Primary">
+        <a href="./index.html">Home</a>
+        <a href="./guide/">Guide</a>
+        <a class="nav-desktop-only" href="./index.html#privacy">Privacy</a>
+        <a href="#terms">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="section">
+      <div class="container narrow">
+        <p class="back-line"><a class="text-link" href="./index.html">← Back to Family OTP</a></p>
+        <h1>Limitations of Family OTP</h1>
+        <p class="lead">
+          A matching code only shows that a phone holding your shared secret produced that code for that time window. It helps check ordinary calls and texts, and it has limits you should know about.
+        </p>
+
+        <div class="prose prose-spaced">
+          <h2>Relayed codes</h2>
+          <p>
+            If a scammer calls your friend at the same moment, tricks them into reading their code, and repeats it to you, it will match. If someone asks for money, a password, or secrecy, hang up and call back on the number you already have. Following “whoever called goes first” makes the simple version of this trick harder, though it is a habit, not a guarantee.
+          </p>
+
+          <h2>Someone being forced</h2>
+          <p>
+            If someone is pressured into reading their code aloud, the code will still match.
+          </p>
+
+          <h2>Unlocked or stolen phones</h2>
+          <p>
+            Showing your own code asks for Face ID, fingerprint, or your phone passcode. Anyone who can unlock your phone can still open the app and see what you see.
+          </p>
+
+          <h2>Shared group codes</h2>
+          <p>
+            Everyone in a shared group sees the same cycling code, so it only shows someone in that group had it. Inviting someone with a 10-minute group QR code or <code>familyotp://</code> link stops casual scanning of old screenshots, though a determined attacker who saved the link and knows roughly when it was sent could crack it. Use 1-on-1 codes for high-stakes calls.
+          </p>
+
+          <h2>Older codes in emails and texts</h2>
+          <p>
+            Copying a code with its timestamp helps you check when that code was made, but the code is not tied to the words of the email or text. Older codes can be copied, so call back before acting on money or urgent requests.
+          </p>
+
+          <h2>Strangers in person</h2>
+          <p>
+            Family OTP is only for phone calls, video chats, and texts. Do not use it for school pickups or someone at the door.
+          </p>
+
+          <h2>Offline phone clocks</h2>
+          <p>
+            Because the app never goes online, it cannot check the time against the internet. If two phones drift apart by a few minutes, codes stop lining up until both phones turn on automatic date and time.
+          </p>
+
+          <h2>Newly added contacts</h2>
+          <p>
+            If someone claims they got a new phone and asks you to add them again, check on a number you already had before deleting or replacing their old entry. The app shows an “Added today” reminder during the first week.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="terms">
+      <div class="container narrow">
+        <h2>Terms of use and disclaimer</h2>
+        <p class="muted-note">Draft, pending legal review.</p>
+        <div class="prose">
+          <p>
+            A matching code only shows that a device holding a shared key produced that code for that time window. It is not proof of someone’s identity, intent, or safety, and Family OTP cannot stop every scam, including relayed codes, coercion, or an unlocked phone.
+          </p>
+          <p>
+            You are responsible for what you decide and do after checking a code, including verifying urgent requests for money or private information by calling back on a known number. Family OTP is provided “as is,” without warranties, to the fullest extent permitted by law.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span class="brand-name-sm">Family OTP</span>
+      <span class="footer-note">
+        <a class="text-link" href="./index.html">Home</a> ·
+        <a class="text-link" href="./guide/">Guide</a> ·
+        <a class="text-link" href="./ai/index.html">/ai</a> ·
+        Offline iOS &amp; Android app · No cookies · No tracking
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

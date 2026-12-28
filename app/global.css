@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* First-paint defaults only. src/design/theme.tsx sets the real values per theme and ground. */
+:root {
+  --fotp-canvas: 255 198 211;
+  --fotp-surface: 255 227 232;
+  --fotp-surface-muted: 255 175 194;
+  --fotp-surface-subtle: 255 213 222;
+  --fotp-hairline: 233 138 165;
+  --fotp-hairline-strong: 43 3 25;
+  --fotp-ink: 43 3 25;
+  --fotp-ink-muted: 95 26 63;
+  --fotp-ink-subtle: 116 43 82;
+  --fotp-accent: 90 15 58;
+  --fotp-accent-soft: 255 175 194;
+  --fotp-accent-ink: 255 233 216;
+  --fotp-safe: 90 15 58;
+  --fotp-safe-soft: 255 227 232;
+  --fotp-caution: 43 3 25;
+  --fotp-caution-soft: 255 138 61;
+  --fotp-danger: 43 3 25;
+  --fotp-danger-soft: 255 138 61;
+}
+
+@layer base {
+  html,
+  body,
+  #storybook-root {
+    font-family: "Gabarito-Medium", system-ui, sans-serif;
+    background-color: #ffc6d3;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth tactile button press (respects reduced motion) */
+.fotp-press {
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), opacity 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fotp-press {
+    transition: opacity 100ms ease-out;
+  }
+}

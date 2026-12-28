@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Family OTP Guide — How to set up, pair, and verify calls with family</title>
+  <meta
+    name="description"
+    content="Step-by-step guide to Family OTP with real iPhone screenshots: pairing in person or with 4 silly sentences, choosing formats for aging parents and kids, Child Mode, shared group codes, older message timestamps, and paper backups."
+  />
+  <link rel="canonical" href="https://familyotp.com/guide/" />
+  <meta property="og:title" content="Family OTP Guide — Setup, screenshots, and tips" />
+  <meta
+    property="og:description"
+    content="How to pair offline, pick code formats for parents and kids, check calls and texts, and recover from a lost phone."
+  />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://familyotp.com/guide/" />
+  <meta property="og:image" content="https://familyotp.com/icon.png" />
+  <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../styles.css?v=3" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do both phones need internet access for Family OTP to work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Once two phones are paired, they both generate the same changing code using the phone clock alone. Android release builds do not even request internet permission."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What if two phones show different codes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Check that both phones have Automatic Date & Time turned on in system Settings. Because Family OTP stays offline, a clock that drifts by a few minutes will cause codes to stop lining up."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Family OTP read my contacts or photo library?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You type names manually and pick optional contact photos one at a time through the system photo picker, so the app never requests address book or full photo library access."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens if I get a new phone?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Secrets are excluded from iCloud and Google Drive backups. Use Move to a new phone to transfer contacts offline by QR code with a 6-digit confirmation code, or pair again."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I report a security issue?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Email security@familyotp.com with steps to reproduce, the app version, and your platform. Family OTP is a free community app with no bug bounty program."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-row">
+      <a class="brand" href="../index.html" aria-label="Family OTP home">
+        <img class="brand-icon" src="../icon.png" alt="" width="34" height="34" />
+        <span class="brand-name">Family OTP</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="./" aria-current="page">Guide</a>
+        <a href="../limitations.html">Limitations</a>
+        <a href="../index.html#download">Get the app</a>
+      </nav>
+      <div class="nav-mobile-actions">
+        <a class="nav-pill" href="../index.html#download">Get the app</a>
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-expanded="false"
+          aria-controls="mobileNav"
+          aria-label="Toggle navigation menu"
+        >
+          <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+      <div class="container mobile-nav-inner">
+        <a href="../index.html">Home</a>
+        <a href="./" aria-current="page">Guide</a>
+        <a href="../limitations.html">Limitations</a>
+        <a href="../index.html#download">Get the app</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="section guide-hero">
+      <div class="container narrow">
+        <p class="back-line"><a class="text-link" href="../index.html">← Back to Family OTP</a></p>
+        <h1>Family OTP Guide</h1>
+        <p class="lead">
+          How to pair phones, choose the right code style for each family member, check calls and older messages, and handle lost or replaced phones.
+        </p>
+
+        <nav class="guide-toc" aria-label="Guide sections">
+          <a href="#pairing">Pairing</a>
+          <a href="#checking">Checking calls</a>
+          <a href="#formats">Formats &amp; timers</a>
+          <a href="#seniors">Aging parents</a>
+          <a href="#kids">Kids &amp; Child Mode</a>
+          <a href="#groups">Shared groups</a>
+          <a href="#messages">Older texts</a>
+          <a href="#backups">Backups &amp; new phones</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="section section-alt guide-block" id="pairing">
+      <div class="container narrow">
+        <h2>1. Pairing someone for the first time</h2>
+        <p class="body-copy">
+          Each 1-on-1 contact gets its own isolated 32-byte secret derived on both phones with a two-way X25519 key exchange (<code>FOTP2.</code>). Your actual secret is never inside a QR code or text message. Pairing codes expire after 10 minutes.
+        </p>
+
+        <div class="guide-cards-2">
+          <div class="tip-box">
+            <h3>When you are together</h3>
+            <ol class="guide-list">
+              <li>Tap <strong>+ → Add someone</strong> on both phones.</li>
+              <li>Scan each other’s QR code once.</li>
+              <li>Name each other and pick a code format and refresh rate.</li>
+            </ol>
+          </div>
+          <div class="tip-box">
+            <h3>When you live far apart</h3>
+            <ol class="guide-list">
+              <li>Choose <strong>Share sentences</strong> instead of QR.</li>
+              <li>Text the 4 silly sentences (20–26 words with typo checks) using your regular messaging app.</li>
+              <li>Read the <strong>6 safety words</strong> aloud on a call (words 1–3, then 4–6) to confirm nobody swapped the message.</li>
+            </ol>
+          </div>
+        </div>
+
+        <p class="body-copy">
+          For the first 7 days after pairing, the contact row displays an <strong>Added today</strong> / <strong>Added N days ago</strong> badge. If someone texts from an unknown number claiming they got a new phone, call their old number first before deleting or re-adding them.
+        </p>
+      </div>
+    </section>
+
+    <section class="section guide-block" id="checking">
+      <div class="container">
+        <div class="guide-split">
+          <div>
+            <h2>2. Checking a call, video call, Zoom, or text</h2>
+            <p class="body-copy">
+              Stick to one rule: <strong>whoever called goes first.</strong> Ask them to open your name on their phone and read their code aloud before you react to bad news, urgency, or a request for money.
+            </p>
+            <ul class="guide-list">
+              <li><strong>See one person’s code right away:</strong> Tap their name on <em>Who’s calling?</em> to view their live code immediately.</li>
+              <li><strong>Optional blind check:</strong> Turn on <em>Hide code &amp; type what they say</em> per contact (or for all contacts in Settings) if you want to avoid accidentally reading the answer out loud. It is off by default for regular contacts.</li>
+              <li><strong>Show all codes at once:</strong> Tapping <em>Show all codes</em> on the Contacts list warns about shoulder-surfing, asks for Face ID, fingerprint, or your phone passcode, and automatically re-hides the list when you leave the app.</li>
+              <li><strong>Show your own code:</strong> Tap <em>My passcode</em> or <em>I called them — show my code</em> (also protected by device unlock).</li>
+            </ul>
+            <div class="tip-box tip-inline">
+              <strong>Money or secrecy rule:</strong> Even if a code matches, hang up and call back on a number you already saved before sending money, buying gift cards, or sharing passwords. A matching code cannot stop someone who is being pressured or relayed live on a second line.
+            </div>
+          </div>
+
+          <figure class="guide-figure">
+            <div class="iphone-device iphone-sm">
+              <div class="iphone-screen">
+                <div class="ios-statusbar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-indicators">
+                    <svg width="15" height="10" viewBox="0 0 16 11" fill="currentColor">
+                      <rect x="0" y="7" width="3" height="4" rx="0.9" />
+                      <rect x="4.3" y="5" width="3" height="6" rx="0.9" />
+                      <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.9" />
+                      <rect x="12.9" y="0" width="3" height="11" rx="0.9" />
+                    </svg>
+                    <svg width="22" height="10" viewBox="0 0 25 12" fill="none">
+                      <rect x="0.7" y="0.9" width="20.6" height="10.2" rx="2.6" stroke="currentColor" stroke-width="1.2" opacity="0.4" />
+                      <rect x="2.4" y="2.6" width="17.2" height="6.8" rx="1.3" fill="currentColor" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="iphone-viewport">
+                  <img
+                    src="../screenshots/screen-home.png"
+                    alt="Real iPhone screenshot of Family OTP Contacts screen with Show all codes unlocked."
+                    width="780"
+                    height="1688"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="ios-homebar" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+            <figcaption>Contacts screen with <strong>Show all codes</strong> unlocked behind Face ID or passcode.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt guide-block" id="formats">
+      <div class="container">
+        <div class="section-head">
+          <h2>3. Code formats and refresh timers</h2>
+          <p>
+            Every contact and shared group can have its own format and refresh timer. You can set a 5-minute word code for Grandpa, a 2-minute shape code for a young kid, and a 60-second number code for a sibling.
+          </p>
+        </div>
+
+        <div class="guide-phones-pair">
+          <figure class="guide-figure">
+            <div class="iphone-device iphone-xs">
+              <div class="iphone-screen">
+                <div class="ios-statusbar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-indicators">
+                    <svg width="14" height="9" viewBox="0 0 16 11" fill="currentColor">
+                      <rect x="0" y="7" width="3" height="4" rx="0.9" />
+                      <rect x="4.3" y="5" width="3" height="6" rx="0.9" />
+                      <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.9" />
+                      <rect x="12.9" y="0" width="3" height="11" rx="0.9" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="iphone-viewport">
+                  <img
+                    src="../screenshots/screen-teddy.png"
+                    alt="Teddy's contact page showing two everyday words (slate, clear) on a 5-minute timer."
+                    width="780"
+                    height="1688"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="ios-homebar" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+            <figcaption><strong>Words:</strong> 2 everyday words, 5-minute timer.</figcaption>
+          </figure>
+
+          <figure class="guide-figure">
+            <div class="iphone-device iphone-xs">
+              <div class="iphone-screen">
+                <div class="ios-statusbar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-indicators">
+                    <svg width="14" height="9" viewBox="0 0 16 11" fill="currentColor">
+                      <rect x="0" y="7" width="3" height="4" rx="0.9" />
+                      <rect x="4.3" y="5" width="3" height="6" rx="0.9" />
+                      <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.9" />
+                      <rect x="12.9" y="0" width="3" height="11" rx="0.9" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="iphone-viewport">
+                  <img
+                    src="../screenshots/screen-maya.png"
+                    alt="Maya's contact page showing three patterned colors and shapes (Red Circle, Yellow Star, Green Star) on a 2-minute timer."
+                    width="780"
+                    height="1688"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="ios-homebar" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+            <figcaption><strong>Colors &amp; shapes:</strong> 3 patterned tiles, 2-minute timer.</figcaption>
+          </figure>
+        </div>
+
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th scope="col">Format</th>
+                <th scope="col">Example</th>
+                <th scope="col">Good fit for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>4 digits</strong></td>
+                <td><code>48 29</code></td>
+                <td>Fast checks on everyday calls and texts.</td>
+              </tr>
+              <tr>
+                <td><strong>6 digits</strong></td>
+                <td><code>608 914</code></td>
+                <td>Higher variety for regular contacts and shared groups.</td>
+              </tr>
+              <tr>
+                <td><strong>2 words</strong></td>
+                <td><code>slate · clear</code></td>
+                <td>Older parents and grandparents; easier to hear than numbers on a noisy call.</td>
+              </tr>
+              <tr>
+                <td><strong>3 words</strong></td>
+                <td><code>maple · harbor · river</code></td>
+                <td>Spoken clarity with extra combinations. Words are filtered to avoid sound-alikes.</td>
+              </tr>
+              <tr>
+                <td><strong>3 simple colors &amp; shapes</strong></td>
+                <td>Red Circle, Yellow Star, Green Star</td>
+                <td>Young kids learning colors and shapes (4×4 kid set with high-contrast fill patterns).</td>
+              </tr>
+              <tr>
+                <td><strong>3 standard colors &amp; shapes</strong></td>
+                <td>6×6 patterned set</td>
+                <td>Visual checks with more variety for older kids and color-blind readers.</td>
+              </tr>
+              <tr>
+                <td><strong>5 colors</strong> or <strong>5 shapes</strong></td>
+                <td>Patterned color or shape row</td>
+                <td>Preferences for single-channel visual reading.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="body-copy">
+          <strong>Refresh timers:</strong> Pick <strong>30 seconds</strong>, <strong>1 minute</strong>, <strong>2 minutes</strong>, or <strong>5 minutes</strong> per person. Every shape also carries a distinct fill pattern (stripes, dots, bars, or solid) and spoken label so color-blind users and screen readers never rely on color alone.
+        </p>
+      </div>
+    </section>
+
+    <section class="section guide-block" id="seniors">
+      <div class="container narrow">
+        <h2>4. Setting up with aging parents and grandparents</h2>
+        <p class="body-copy">
+          The best time to install Family OTP with an older parent is during an ordinary visit, not after a scam scare. Keep the setup calm and routine:
+        </p>
+        <div class="tip-box">
+          <h3>Recommended parent/grandparent setup</h3>
+          <ul class="guide-list">
+            <li><strong>Format:</strong> <strong>2 everyday words</strong> or <strong>4 digits</strong>. Words are often easier to hear on speakerphone or with hearing aids.</li>
+            <li><strong>Refresh timer:</strong> <strong>2 minutes</strong> or <strong>5 minutes</strong> so nobody feels rushed reading it aloud.</li>
+            <li><strong>Display:</strong> Turn on <strong>Extra-large codes</strong> and <strong>High Contrast</strong> in Settings if small text is hard to read.</li>
+            <li><strong>Pin to top:</strong> Pin up to 4 closest family members so they appear right at the top of <em>Who’s calling?</em>.</li>
+            <li><strong>Leave blind check off:</strong> Seeing the code directly is faster and less stressful than typing on a small keypad mid-call.</li>
+            <li><strong>Practice once a month:</strong> Ask for a code on a normal Sunday check-in so using the app feels completely natural.</li>
+            <li><strong>Cover the “stranger” script:</strong> Remind them that if police, a hospital, a bank, or a lawyer calls <em>about</em> you, they should hang up and call you directly on your saved number.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt guide-block" id="kids">
+      <div class="container">
+        <div class="guide-split">
+          <div>
+            <h2>5. Kids and Child Mode</h2>
+            <p class="body-copy">
+              Turn on <strong>Child Mode</strong> in Settings to simplify the app for a child’s phone or tablet.
+            </p>
+            <ul class="guide-list">
+              <li><strong>Big contact buttons:</strong> Shows large round faces (or silhouettes) instead of lists, menus, or numbers. Add a photo one at a time without giving the app access to the whole photo library.</li>
+              <li><strong>PIN-locked Settings:</strong> Changing contacts, formats, or turning off Child Mode sits behind a 4-digit grown-up PIN (hashed with PBKDF2 and lockout delays).</li>
+              <li><strong>No live answers on the home screen:</strong> Codes stay hidden until the child picks who is calling, and blind matching (tapping the shapes, colors, or numbers they hear) is turned on by default.</li>
+              <li><strong>Clear stop button:</strong> If someone refuses or fails to give a matching code, the screen tells the child to hang up and find a grown-up.</li>
+            </ul>
+          </div>
+
+          <figure class="guide-figure">
+            <div class="iphone-device iphone-sm">
+              <div class="iphone-screen">
+                <div class="ios-statusbar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-indicators">
+                    <svg width="15" height="10" viewBox="0 0 16 11" fill="currentColor">
+                      <rect x="0" y="7" width="3" height="4" rx="0.9" />
+                      <rect x="4.3" y="5" width="3" height="6" rx="0.9" />
+                      <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.9" />
+                      <rect x="12.9" y="0" width="3" height="11" rx="0.9" />
+                    </svg>
+                    <svg width="22" height="10" viewBox="0 0 25 12" fill="none">
+                      <rect x="0.7" y="0.9" width="20.6" height="10.2" rx="2.6" stroke="currentColor" stroke-width="1.2" opacity="0.4" />
+                      <rect x="2.4" y="2.6" width="17.2" height="6.8" rx="1.3" fill="currentColor" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="iphone-viewport">
+                  <img
+                    src="../screenshots/screen-child.png"
+                    alt="Real iPhone screenshot of Family OTP Child Mode showing large round contact buttons and a locked Settings button."
+                    width="780"
+                    height="1688"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="ios-homebar" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+            <figcaption>Child Mode home screen with big buttons and PIN-locked Settings.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section guide-block" id="groups">
+      <div class="container">
+        <div class="guide-split">
+          <div>
+            <h2>6. Shared group codes</h2>
+            <p class="body-copy">
+              By default, groups are just folders (like <em>My Coworkers</em> or <em>My Friends</em>) to organize contacts. You can also turn on one <strong>shared group code</strong> for a group like <em>My Family</em> so everyone in the chat sees the same changing code.
+            </p>
+            <ul class="guide-list">
+              <li><strong>Adding members:</strong> Open the group and tap <em>Invite to group</em> to create a 10-minute QR code or offline <code>familyotp://group?d=…</code> link you send over your own chat app.</li>
+              <li><strong>Difference from 1-on-1 codes:</strong> Shared group codes only prove someone in the group holds the shared code. Group invites are 1-way time-masked links for convenience, not end-to-end encrypted to a single recipient.</li>
+              <li><strong>Rotating a leaked code:</strong> If you think an invite was forwarded or seen by someone else, tap <em>Change format or rotate code</em> and share a fresh invite.</li>
+            </ul>
+          </div>
+
+          <figure class="guide-figure">
+            <div class="iphone-device iphone-sm">
+              <div class="iphone-screen">
+                <div class="ios-statusbar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-indicators">
+                    <svg width="15" height="10" viewBox="0 0 16 11" fill="currentColor">
+                      <rect x="0" y="7" width="3" height="4" rx="0.9" />
+                      <rect x="4.3" y="5" width="3" height="6" rx="0.9" />
+                      <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.9" />
+                      <rect x="12.9" y="0" width="3" height="11" rx="0.9" />
+                    </svg>
+                    <svg width="22" height="10" viewBox="0 0 25 12" fill="none">
+                      <rect x="0.7" y="0.9" width="20.6" height="10.2" rx="2.6" stroke="currentColor" stroke-width="1.2" opacity="0.4" />
+                      <rect x="2.4" y="2.6" width="17.2" height="6.8" rx="1.3" fill="currentColor" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="iphone-viewport">
+                  <img
+                    src="../screenshots/screen-group.png"
+                    alt="Real iPhone screenshot of My Family shared group page showing code 239 898, Copy with time, and 10-minute invite buttons."
+                    width="780"
+                    height="1688"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="ios-homebar" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+            <figcaption>Shared group screen with <strong>Copy with time</strong> and 10-minute invite QR/link.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt guide-block" id="messages">
+      <div class="container narrow">
+        <h2>7. Checking older texts and emails</h2>
+        <p class="body-copy">
+          Family OTP uses the exact same code for messages as it does for phone calls — there is no separate stamp format to learn.
+        </p>
+        <ol class="guide-list">
+          <li>Open your own code for a person (or a shared group code) and tap <strong>Copy with time</strong>.</li>
+          <li>Paste it into your email or text (for example: <code>482 910 — 2026-12-24 08:17 -08:00</code>).</li>
+          <li>On the receiving phone, open <strong>+ → Check an older code</strong>, pick the person or group, and paste the code and send time.</li>
+        </ol>
+        <p class="body-copy">
+          The checker accepts ±1 time window to allow for clock rounding and rejects future timestamps. Remember that a matching older code proves the code was valid at that time — it is not cryptographically locked to the text of the email, so still call back before sending money.
+        </p>
+      </div>
+    </section>
+
+    <section class="section guide-block" id="backups">
+      <div class="container narrow">
+        <h2>8. Dead phone, lost phone, or moving to a new phone</h2>
+        <ul class="guide-list">
+          <li><strong>Paper backup phrases:</strong> Every 1-on-1 contact has 3 one-time 4-word backup phrases per direction. Write them on paper if you want a fallback when a phone battery dies or breaks. Backup phrases are hidden behind device unlock and are only offered after <em>They couldn’t give a code</em> (never after a wrong guess).</li>
+          <li><strong>Lost or stolen phone:</strong> Open that person’s contact page and mark their phone as lost/blocked so old codes are stopped until you pair with their replacement phone.</li>
+          <li><strong>Moving to a new phone:</strong> Because secrets never sync to iCloud or Google Drive, use <strong>Settings → Move to a new phone</strong> to transfer everything directly via encrypted QR parts with a 6-digit confirmation code before wiping the old device.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt guide-block" id="faq">
+      <div class="container narrow">
+        <h2>9. Common questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Do both phones need internet access?</h3>
+            <p>No. After pairing, both phones make the same changing code using the clock alone. Android release builds do not even include the <code>INTERNET</code> permission.</p>
+          </div>
+          <div class="faq-item">
+            <h3>What if our codes don’t match?</h3>
+            <p>Open system Settings on both phones and verify <strong>Automatic Date &amp; Time</strong> is turned on. If one phone drifted offline by a few minutes, codes fall out of sync until the clock is corrected.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Does the app read my contacts or full photo library?</h3>
+            <p>No. You enter names directly and pick optional contact photos one at a time via the system photo picker.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How is it protected if I drop my unlocked phone?</h3>
+            <p>Viewing your own code, unlocking <em>Show all codes</em>, and reading paper backup phrases all require Face ID, fingerprint, or your phone passcode, and hide automatically when you leave the app. You can also turn on App Lock in Settings.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How do I report a bug or security problem?</h3>
+            <p>General questions: <a class="text-link" href="mailto:support@familyotp.com">support@familyotp.com</a>. Security reports: <a class="text-link" href="mailto:security@familyotp.com">security@familyotp.com</a> (no bug bounty program). See <a class="text-link" href="../limitations.html">Limitations of Family OTP</a> for what rotating codes cannot stop.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span class="brand-name-sm">Family OTP</span>
+      <span class="footer-note">
+        <a class="text-link" href="../index.html">Home</a> ·
+        <a class="text-link" href="../limitations.html">Limitations of Family OTP</a> ·
+        <a class="text-link" href="../limitations.html#terms">Terms</a> ·
+        <a class="text-link" href="../ai/index.html">/ai</a> ·
+        No cookies or tracking.
+      </span>
+    </div>
+  </footer>
+
+  <script src="../app.js?v=3" defer></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+{
+  "version": "v1.1",
+  "wordlistSha256": "bc853adfb4883bb2c3bf4865a0df8878e88f823b0e10edee089b4d32b30345b5",
+  "secretHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "scopeId": "11111111-2222-4333-8444-555555555555",
+  "liveVectors": [
+    {
+      "presetId": "cs_kid_3@v1",
+      "periodSeconds": 60,
+      "unixSeconds": 0,
+      "counter": 0,
+      "speakerId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "expectedCanonical": "green:triangle|yellow:star|red:square",
+      "expectedSpoken": "Green Triangle, Yellow Star, Red Square"
+    },
+    {
+      "presetId": "cs_std_3@v1",
+      "periodSeconds": 30,
+      "unixSeconds": 2147483648,
+      "counter": 71582788,
+      "speakerId": "99999999-8888-4777-8666-555555555555",
+      "expectedCanonical": "green:triangle|orange:square|orange:circle",
+      "expectedSpoken": "Green Triangle, Orange Square, Orange Circle"
+    },
+    {
+      "presetId": "c_only_5@v1",
+      "periodSeconds": 60,
+      "unixSeconds": 1766400120,
+      "counter": 29440002,
+      "speakerId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "expectedCanonical": "blue|blue|red|green|yellow",
+      "expectedSpoken": "Blue, Blue, Red, Green, Yellow"
+    },
+    {
+      "presetId": "s_only_5@v1",
+      "periodSeconds": 30,
+      "unixSeconds": 1766400180,
+      "counter": 58880006,
+      "speakerId": "99999999-8888-4777-8666-555555555555",
+      "expectedCanonical": "triangle|star|star|star|star",
+      "expectedSpoken": "Triangle, Star, Star, Star, Star"
+    },
+    {
+      "presetId": "n_4@v1",
+      "periodSeconds": 60,
+      "unixSeconds": 1766400240,
+      "counter": 29440004,
+      "speakerId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "expectedCanonical": "2619",
+      "expectedSpoken": "26 19"
+    },
+    {
+      "presetId": "n_6@v1",
+      "periodSeconds": 30,
+      "unixSeconds": 1766400300,
+      "counter": 58880010,
+      "speakerId": "99999999-8888-4777-8666-555555555555",
+      "expectedCanonical": "061579",
+      "expectedSpoken": "061 579"
+    },
+    {
+      "presetId": "w_2@v1",
+      "periodSeconds": 60,
+      "unixSeconds": 1766400360,
+      "counter": 29440006,
+      "speakerId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "expectedCanonical": "send clock",
+      "expectedSpoken": "send · clock"
+    },
+    {
+      "presetId": "w_3@v1",
+      "periodSeconds": 30,
+      "unixSeconds": 1766400420,
+      "counter": 58880014,
+      "speakerId": "99999999-8888-4777-8666-555555555555",
+      "expectedCanonical": "mode stitch beach",
+      "expectedSpoken": "mode · stitch · beach"
+    }
+  ],
+  "asyncVectors": [
+    {
+      "digits": 6,
+      "unixSeconds": 1766400000,
+      "speakerId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "expectedDigits": "160360"
+    },
+    {
+      "digits": 8,
+      "unixSeconds": 1766400060,
+      "speakerId": "99999999-8888-4777-8666-555555555555",
+      "expectedDigits": "59527058"
+    }
+  ],
+  "rejectionSamplingVector": {
+    "digest0Hex": "fffffffafff90007000000000000000000000000000000000000000000000000",
+    "alphabetSize": 10,
+    "count": 2,
+    "expectedIndices": [
+      9,
+      7
+    ],
+    "expectedDiscarded": 2
+  },
+  "digestExhaustionVector": {
+    "digest0Hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "alphabetSize": 10,
+    "count": 4,
+    "expectedIndices": [
+      3,
+      3,
+      4,
+      1
+    ],
+    "expectedDiscarded": 16,
+    "expectedBlocksUsed": 2
+  },
+  "updateMacVector": {
+    "snapshot": {
+      "v": 1,
+      "scopeId": "11111111-2222-4333-8444-555555555555",
+      "kind": "group",
+      "sharedName": "Smiths",
+      "periodSeconds": 60,
+      "revision": 2,
+      "members": [
+        {
+          "memberId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+          "name": "Sarah",
+          "presetId": "n_6@v1"
+        },
+        {
+          "memberId": "99999999-8888-4777-8666-555555555555",
+          "name": "Maya",
+          "presetId": "cs_kid_3@v1"
+        }
+      ]
+    },
+    "expectedMacHex": "7b1e17a2dbb970ceba718df34deded6ed9d0a7d6b882234d96828cb4db8dabc6"
+  },
+  "remoteSwapVector": {
+    "scopeId": "11111111-2222-4333-8444-555555555555",
+    "creatorMemberId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    "creatorName": "Sarah",
+    "creatorPresetId": "n_6@v1",
+    "creatorPrivHex": "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a",
+    "joinerMemberId": "99999999-8888-4777-8666-555555555555",
+    "joinerName": "Grandpa",
+    "joinerPresetId": "cs_std_3@v1",
+    "joinerPrivHex": "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+    "sharedName": "Just us two",
+    "periodSeconds": 60,
+    "nowSec": 1766400000,
+    "qr1": "FOTP1R1.eyJ2IjoxLCJzY29wZUlkIjoiMTExMTExMTEtMjIyMi00MzMzLTg0NDQtNTU1NTU1NTU1NTU1Iiwic2hhcmVkTmFtZSI6Ikp1c3QgdXMgdHdvIiwicGVyaW9kU2Vjb25kcyI6NjAsImNyZWF0b3JNZW1iZXJJZCI6ImFhYWFhYWFhLWJiYmItNGNjYy04ZGRkLWVlZWVlZWVlZWVlZSIsImNyZWF0b3JOYW1lIjoiU2FyYWgiLCJjcmVhdG9yUHJlc2V0SWQiOiJuXzZAdjEiLCJjcmVhdG9yUHViQjY0IjoiaFNEd0NZa3dwMVIwaTMzY3RENzNXZzJfT2cwbU9CcjA2NlNwanFxYlRtbyIsImNyZWF0ZWRBdFNlYyI6MTc2NjQwMDAwMCwiZXhwaXJlc0F0U2VjIjoxNzY2NDAwNjAwfQ",
+    "qr2": "FOTP1R2.eyJ2IjoxLCJzY29wZUlkIjoiMTExMTExMTEtMjIyMi00MzMzLTg0NDQtNTU1NTU1NTU1NTU1Iiwiam9pbmVyTWVtYmVySWQiOiI5OTk5OTk5OS04ODg4LTQ3NzctODY2Ni01NTU1NTU1NTU1NTUiLCJqb2luZXJOYW1lIjoiR3JhbmRwYSIsImpvaW5lclByZXNldElkIjoiY3Nfc3RkXzNAdjEiLCJqb2luZXJQdWJCNjQiOiIzcDdiZlh0OXdiVFRXMkhDN09RMU56LURROGhiZUdkTnJmeC1GRy1JSzA4In0",
+    "expectedSharedSecretHex": "2ba1a018f823d8682a6eef9209da84f7f4eaaa1defe33cff258aefb575fc276b",
+    "expectedSafetyWords": [
+      "usher",
+      "juicy",
+      "nature",
+      "iguana",
+      "ground",
+      "claim"
+    ]
+  }
+}
