@@ -38,7 +38,7 @@ describe("groupInvite (10-minute 1-way time-masked QR & familyotp:// link)", () 
     }
   });
 
-  it("rejects invites after 11 minutes past or 2 minutes in the future", () => {
+  it("rejects invites after 11 minutes past or 3 minutes in the future", () => {
     const invite = encodeGroupInvite({
       groupId: randomUuid(),
       name: "Book Club",
@@ -49,7 +49,7 @@ describe("groupInvite (10-minute 1-way time-masked QR & familyotp:// link)", () 
     });
 
     expect(() => decodeGroupInvite(invite.token, baseNow + 660)).toThrow(GroupInviteError);
-    expect(() => decodeGroupInvite(invite.token, baseNow - 120)).toThrow(GroupInviteError);
+    expect(() => decodeGroupInvite(invite.token, baseNow - 180)).toThrow(GroupInviteError);
   });
 
   it("does not expose group name or secret in plaintext inside token or URL", () => {

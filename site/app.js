@@ -46,8 +46,8 @@
     },
     child: {
       src: "./screenshots/screen-child.png",
-      alt: "Real iPhone screenshot of Family OTP Child Mode showing large round contact buttons and a locked Settings icon.",
-      caption: "Big buttons, locked settings, and a clear stop button if a stranger calls."
+      alt: "Real iPhone screenshot of Family OTP Limited access mode showing large round contact buttons and a locked Settings icon.",
+      caption: "Big buttons and PIN-locked settings for kids, older relatives, or simplified phones."
     }
   };
 

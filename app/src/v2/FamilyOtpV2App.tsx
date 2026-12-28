@@ -29,7 +29,7 @@ import {
   TermsView
 } from "./SettingsView";
 import type { V2Route } from "./types";
-import { AppLockGate, GhostKeychainScreen, MissingKeysScreen, OpeningScreen, WelcomeView } from "./WelcomeAndRecovery";
+import { AppLockGate, GhostKeychainScreen, HowItWorksView, MissingKeysScreen, OpeningScreen, StorageErrorScreen, WelcomeView } from "./WelcomeAndRecovery";
 
 export function FamilyOtpV2App({
   vault,
@@ -65,12 +65,15 @@ function Router({
   const {
     ready,
     startupMismatch,
+    storageError,
+    retryHydrate,
     meta,
     people,
     groups,
     nowSec,
     hasParentPin,
     setChildMode,
+    completeOnboarding,
     blockLostPhone,
     removePerson,
     resolveGhostKeychainKeep,
@@ -81,6 +84,7 @@ function Router({
   // Start unlocked if user toggles App Lock ON inside Settings; lock automatically on cold start when already enabled!
   const [unlocked, setUnlocked] = useState(false);
   const [showAllCodes, setShowAllCodes] = useState(false);
+  const [myCodesUnlocked, setMyCodesUnlocked] = useState(false);
   const prevLockEnabledRef = useRef<boolean | null>(null);
 
   useEffect(() => {
@@ -100,6 +104,7 @@ function Router({
     const sub = AppState.addEventListener("change", (next) => {
       if (next === "background" || next === "inactive") {
         setShowAllCodes(false);
+        setMyCodesUnlocked(false);
       }
       if (next === "background") {
         setUnlocked(false);
@@ -168,13 +173,22 @@ function Router({
     }
   }, [ready, initialRoute, startupMismatch, meta.onboarded, people.length, route.name]);
 
+  const appLocked = Boolean(meta.appLockEnabled && !unlocked && !meta.childMode);
+
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (appLocked) return true;
       if (route.name === "home" || route.name === "welcome" || route.name === "child") {
         return false;
       }
-      if (route.name === "edit-group") {
-        setRoute({ name: "group", groupId: route.groupId });
+      if (route.name === "edit-group" || route.name === "new-group") {
+        setRoute(
+          meta.childMode
+            ? { name: "settings" }
+            : route.name === "edit-group"
+              ? { name: "group", groupId: route.groupId }
+              : { name: "home" }
+        );
       } else if (
         route.name === "who-called" ||
         route.name === "check" ||
@@ -188,6 +202,7 @@ function Router({
         setRoute(route.back ?? { name: "settings" });
       } else if (
         route.name === "move-old" ||
+        route.name === "how-it-works" ||
         route.name === "kid-safety" ||
         route.name === "privacy"
       ) {
@@ -202,13 +217,23 @@ function Router({
       return true;
     });
     return () => sub.remove();
-  }, [route, meta.childMode]);
+  }, [route, meta.childMode, appLocked]);
 
   if (!ready) return <OpeningScreen />;
 
   const startFresh = () => {
     void wipeEverything().then(() => setRoute({ name: "welcome" }));
   };
+
+  if (storageError) {
+    return (
+      <StorageErrorScreen
+        message={storageError}
+        onRetry={retryHydrate}
+        onErase={startFresh}
+      />
+    );
+  }
 
   if (startupMismatch === "ghost-keychain") {
     return (
@@ -278,7 +303,15 @@ function Router({
           onAddSomeone={() => setRoute({ name: "add", initialTab: "mine" })}
           onMoveOldPhone={() => setRoute({ name: "move-new" })}
           onPractice={() => setRoute({ name: "practice" })}
+          onDismiss={() => void completeOnboarding().then(() => setRoute({ name: "home" }))}
           onOpenTerms={() => setRoute({ name: "terms", back: { name: "welcome" } })}
+        />
+      );
+    case "how-it-works":
+      return (
+        <HowItWorksView
+          onBack={() => setRoute({ name: "settings" })}
+          onPractice={() => setRoute({ name: "practice" })}
         />
       );
     case "home":
@@ -298,6 +331,7 @@ function Router({
         <PersonView
           key={p.id}
           person={p}
+          myCodesUnlocked={myCodesUnlocked}
           onBack={goHome}
           onCheck={() =>
             setRoute(
@@ -381,6 +415,9 @@ function Router({
           onBack={goHome}
           onDone={goHome}
           onTryCheckNow={(person) => setRoute({ name: "check", personId: person.id })}
+          onShowMyCode={(person) =>
+            setRoute({ name: "my-code", personId: person.id, back: { name: "person", personId: person.id } })
+          }
         />
       );
     case "who-called": {
@@ -425,9 +462,13 @@ function Router({
     case "my-codes":
       return (
         <MyCodesListView
+          unlocked={myCodesUnlocked}
+          onUnlocked={() => setMyCodesUnlocked(true)}
+          onLock={() => setMyCodesUnlocked(false)}
+          mockAuthResult={mockAuthResult}
           onBack={goHome}
-          onSelectPerson={(p) => setRoute({ name: "my-code", personId: p.id })}
-          onEditDefaults={() => setRoute({ name: "settings" })}
+          onSelectPerson={(p) => setRoute({ name: "my-code", personId: p.id, back: { name: "my-codes" } })}
+          onSelectGroup={(g) => setRoute({ name: "group", groupId: g.id })}
         />
       );
     case "my-code": {
@@ -437,19 +478,31 @@ function Router({
         <MySingleCodeView
           key={p.id}
           person={p}
+          unlocked={myCodesUnlocked}
+          onUnlocked={() => setMyCodesUnlocked(true)}
           mockAuthResult={mockAuthResult}
           onBack={() => setRoute(route.back ?? { name: "my-codes" })}
           onDone={goHome}
-          onCheckTheirCode={() => setRoute({ name: "check", personId: p.id })}
+          onCheckTheirCode={() =>
+            setRoute(
+              failedLately(p.name, nowSec, p.id)
+                ? { name: "who-called", personId: p.id }
+                : { name: "check", personId: p.id }
+            )
+          }
         />
       );
     }
     case "lost-confirm": {
       const p = people.find((x) => x.id === route.personId);
       if (!p) return renderHome();
+      const sharedGroupNames = groups
+        .filter((g) => g.sharedCodeEnabled && g.memberIds.includes(p.id))
+        .map((g) => g.name);
       return (
         <LostPhoneConfirmView
           person={p}
+          sharedGroupNames={sharedGroupNames}
           onBlock={() => {
             void blockLostPhone(p.id).then(() =>
               setRoute({ name: "lost-blocked", personId: p.id })
@@ -462,8 +515,11 @@ function Router({
     case "lost-blocked": {
       const p = people.find((x) => x.id === route.personId);
       if (!p) return renderHome();
+      const sharedGroupNames = groups
+        .filter((g) => g.sharedCodeEnabled && g.memberIds.includes(p.id))
+        .map((g) => g.name);
       // C18: strictly NO "Set them up again" button here!
-      return <LostPhoneBlockedView person={p} onDone={goHome} />;
+      return <LostPhoneBlockedView person={p} sharedGroupNames={sharedGroupNames} onDone={goHome} />;
     }
     case "lost-sure": {
       const p = people.find((x) => x.id === route.personId);
@@ -529,6 +585,7 @@ function Router({
     case "settings":
       return (
         <SettingsView
+          mockAuthResult={mockAuthResult}
           onBack={goHome}
           onEnableChildMode={() => {
             if (hasParentPin) {
@@ -556,6 +613,7 @@ function Router({
           }
           onMoveOldPhone={() => setRoute({ name: "move-old" })}
           onMoveNewPhone={() => setRoute({ name: "move-new" })}
+          onHowItWorks={() => setRoute({ name: "how-it-works" })}
           onClockCheck={() => setRoute({ name: "clock" })}
           onPractice={() => setRoute({ name: "practice" })}
           onKidSafety={() => setRoute({ name: "kid-safety" })}
@@ -577,6 +635,7 @@ function Router({
     case "pin-gate":
       return (
         <ParentPinGateView
+          mockAuthResult={mockAuthResult}
           onUnlocked={() => setRoute(route.next)}
           onBack={() => setRoute(route.back)}
         />

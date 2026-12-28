@@ -177,7 +177,7 @@ export function ChildModeView({
         <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 24, paddingVertical: 12 }}>
           <AppIcon name="stop" size={140} color={t.stopInk} />
           <Text accessibilityRole="header" accessibilityLiveRegion="assertive" style={{ fontSize: 34, fontWeight: "800", color: t.stopInk, textAlign: "center" }}>
-            Hang up. Go find a grown-up.
+            Hang up and call back another way.
           </Text>
         </ScrollView>
         <View style={{ alignItems: "center", paddingTop: 12 }}>
@@ -244,7 +244,7 @@ export function ChildModeView({
           Who did you call?
         </Text>
         <Text style={{ fontSize: 16, color: t.inkMuted, textAlign: "center", marginBottom: 8 }}>
-          Only show your code to a grown-up you called first.
+          Only show your code to someone you called first.
         </Text>
         <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-around", rowGap: 18, paddingVertical: 12 }}>
           {active.map((p) => (
@@ -293,7 +293,7 @@ export function ChildModeView({
           <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 20, paddingVertical: 12 }}>
             <AppIcon name="stop" size={120} color={t.stopInk} />
             <Text accessibilityRole="header" accessibilityLiveRegion="assertive" style={{ fontSize: 30, fontWeight: "800", color: t.stopInk, textAlign: "center" }}>
-              Do NOT tell {selected.name} your code right now. Go find a grown-up.
+              Do NOT tell {selected.name} your code right now. Hang up and call back.
             </Text>
           </ScrollView>
           <View style={{ gap: 12, paddingTop: 12 }}>
@@ -491,7 +491,7 @@ export function ChildModeView({
         <SafeAreaView style={{ flex: 1, backgroundColor: t.warnBg, alignItems: "center", justifyContent: "center", padding: 24, gap: 22 }}>
           <AppIcon name="question" size={96} color={t.warnInk} />
           <Text style={{ fontSize: 28, fontWeight: "800", color: t.warnInk, textAlign: "center" }}>
-            Go get a grown-up to check {selected.name}’s word code.
+            Ask someone you trust to check {selected.name}’s word code.
           </Text>
           <Pressable
             onPress={resetHome}
@@ -785,7 +785,7 @@ export function ChildModeView({
         <Pressable
           onPress={() => setState("pick-mine")}
           accessibilityRole="button"
-          accessibilityLabel="Show my code to a grown-up I called"
+          accessibilityLabel="Show my code to someone I called"
           style={{
             flex: 1,
             height: 100,
@@ -804,7 +804,7 @@ export function ChildModeView({
         <Pressable
           onPress={onOpenSettings}
           accessibilityRole="button"
-          accessibilityLabel="For grown-ups"
+          accessibilityLabel="Settings (PIN required)"
           style={({ pressed }) => ({
             width: 52,
             height: 52,

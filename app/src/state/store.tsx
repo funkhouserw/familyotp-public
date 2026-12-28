@@ -125,6 +125,8 @@ interface FamilyOtpContextValue {
   nowSec: number;
   hasParentPin: boolean;
   secretsVersion: number;
+  storageError: string | null;
+  retryHydrate: () => void;
   getLiveCode: (scopeId: string, speakerId: string) => LiveCodeValue | null;
   verifyCode: (
     scopeId: string,
@@ -295,6 +297,7 @@ export function FamilyOtpProvider({
 }) {
   const [ready, setReady] = useState(false);
   const [startupMismatch, setStartupMismatch] = useState<StartupMismatchState>("ok");
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [meta, setMeta] = useState<StoredMetadata>(EMPTY_METADATA);
   const metaRef = useRef<StoredMetadata>(EMPTY_METADATA);
   const [secretCache, setSecretCache] = useState<Record<string, Uint8Array>>({});
@@ -313,48 +316,65 @@ export function FamilyOtpProvider({
 
   const hydrate = useCallback(async () => {
     const epoch = hydrateEpochRef.current;
-    const mismatch = await detectStartupMismatch(vault);
-    if (epoch !== hydrateEpochRef.current) return;
-    const loaded = ensureV2Defaults(
-      pruneOldRetryCounts(
-        await vault.loadMetadata(),
-        Math.floor(Date.now() / 1000)
-      )
-    );
-    if (epoch !== hydrateEpochRef.current) return;
-    const nextCache: Record<string, Uint8Array> = {};
-    for (const s of loaded.scopes) {
-      const sec = await vault.getSecret(scopeSecretKey(s.id));
-      if (sec) nextCache[s.id] = sec;
-    }
-    for (const p of loaded.people ?? []) {
-      const sec = await vault.getSecret(personSecretKey(p.id));
-      if (sec) nextCache[p.id] = sec;
-    }
-    for (const g of loaded.groups ?? []) {
-      if (!g.sharedCodeEnabled) continue;
-      const sec = await vault.getSecret(groupSecretKey(g.id));
-      if (sec) nextCache[`group:${g.id}`] = sec;
-    }
-    const pinHash = await vault.getSecretString(SECRET_KEY_PARENT_PIN);
-    if (epoch !== hydrateEpochRef.current) {
-      for (const buf of Object.values(nextCache)) wipeBytes(buf);
-      return;
-    }
-    hydrateFailures(loaded.recentFailures, loaded.recentMisses);
-    setStartupMismatch(mismatch);
-    metaRef.current = loaded;
-    setMeta(loaded);
-    setSecretCache((prev) => {
-      for (const [id, buf] of Object.entries(prev)) {
-        if (nextCache[id] !== buf) wipeBytes(buf);
+    setStorageError(null);
+    try {
+      const mismatch = await detectStartupMismatch(vault);
+      if (epoch !== hydrateEpochRef.current) return;
+      const loaded = ensureV2Defaults(
+        pruneOldRetryCounts(
+          await vault.loadMetadata(),
+          Math.floor(Date.now() / 1000)
+        )
+      );
+      if (epoch !== hydrateEpochRef.current) return;
+      const nextCache: Record<string, Uint8Array> = {};
+      for (const s of loaded.scopes) {
+        const sec = await vault.getSecret(scopeSecretKey(s.id));
+        if (sec) nextCache[s.id] = sec;
       }
-      return nextCache;
-    });
-    setHasParentPin(Boolean(pinHash));
-    setReady(true);
-    setSecretsVersion((v) => v + 1);
+      for (const p of loaded.people ?? []) {
+        const sec = await vault.getSecret(personSecretKey(p.id));
+        if (sec) nextCache[p.id] = sec;
+      }
+      for (const g of loaded.groups ?? []) {
+        if (!g.sharedCodeEnabled) continue;
+        const sec = await vault.getSecret(groupSecretKey(g.id));
+        if (sec) nextCache[`group:${g.id}`] = sec;
+      }
+      const pinHash = await vault.getSecretString(SECRET_KEY_PARENT_PIN);
+      if (epoch !== hydrateEpochRef.current) {
+        for (const buf of Object.values(nextCache)) wipeBytes(buf);
+        return;
+      }
+      hydrateFailures(loaded.recentFailures, loaded.recentMisses);
+      setStartupMismatch(mismatch);
+      metaRef.current = loaded;
+      setMeta(loaded);
+      setSecretCache((prev) => {
+        for (const [id, buf] of Object.entries(prev)) {
+          if (nextCache[id] !== buf) wipeBytes(buf);
+        }
+        return nextCache;
+      });
+      setHasParentPin(Boolean(pinHash));
+      setReady(true);
+      setSecretsVersion((v) => v + 1);
+    } catch (e) {
+      if (epoch !== hydrateEpochRef.current) return;
+      setStorageError(
+        e instanceof Error
+          ? e.message
+          : "Could not open saved Family OTP data on this phone."
+      );
+      setReady(true);
+    }
   }, [vault]);
+
+  const retryHydrate = useCallback(() => {
+    setReady(false);
+    setStorageError(null);
+    void hydrate();
+  }, [hydrate]);
 
   useEffect(() => {
     void hydrate();
@@ -1832,6 +1852,7 @@ export function FamilyOtpProvider({
       await persistMeta({
         ...curMeta,
         schemaVersion: 2,
+        onboarded: true,
         groups: [...(curMeta.groups ?? []), group]
       });
       return group;
@@ -2066,6 +2087,7 @@ export function FamilyOtpProvider({
       await persistMeta({
         ...curMeta,
         schemaVersion: 2,
+        onboarded: true,
         groups: nextGroups
       });
       setSecretsVersion((v) => v + 1);
@@ -2762,6 +2784,8 @@ export function FamilyOtpProvider({
       nowSec,
       hasParentPin,
       secretsVersion,
+      storageError,
+      retryHydrate,
       getLiveCode,
       verifyCode,
       getRetriesLeft,
@@ -2847,6 +2871,8 @@ export function FamilyOtpProvider({
       nowSec,
       hasParentPin,
       secretsVersion,
+      storageError,
+      retryHydrate,
       getLiveCode,
       verifyCode,
       getRetriesLeft,

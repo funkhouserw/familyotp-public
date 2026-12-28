@@ -108,6 +108,7 @@ export function CheckView({
   const [pendingColor, setPendingColor] = useState<ColorId | null>(null);
   const [wordsRevealed, setWordsRevealed] = useState(false);
   const [lastWindow, setLastWindow] = useState(windowCounter);
+  const [rotatedNotice, setRotatedNotice] = useState(false);
   const submittingRef = useRef(false);
   const submitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -121,14 +122,18 @@ export function CheckView({
   useEffect(() => {
     if (windowCounter !== lastWindow) {
       if (submitTimerRef.current) clearTimeout(submitTimerRef.current);
+      const hadInput = digits.length > 0 || tokens.length > 0 || pendingColor !== null || wordsRevealed;
       submittingRef.current = false;
       setLastWindow(windowCounter);
       setWordsRevealed(false);
       setDigits("");
       setTokens([]);
       setPendingColor(null);
+      if (hadInput && outcome === "checking") {
+        setRotatedNotice(true);
+      }
     }
-  }, [windowCounter, lastWindow]);
+  }, [windowCounter, lastWindow, digits.length, tokens.length, pendingColor, wordsRevealed, outcome]);
 
   const otherTrusted = people.filter((p) => p.status === "active" && p.id !== person.id).slice(0, 3);
 
@@ -254,12 +259,11 @@ export function CheckView({
         {noCodeReason ? (
           <Card>
             <Text style={{ fontSize: 15, fontWeight: "800", color: t.ink }}>
-              Phone dead or unavailable?
+              Hang up and reach them another way
             </Text>
             <Text style={{ fontSize: 14, lineHeight: 20, color: t.inkMuted }}>
-              If you set up backup phrases together, you can check one now. If they don’t have a phrase either, hang up and reach them another way.
+              If someone claims their phone died or they can’t give a code, end this call first. Call their usual saved number or check in with another trusted contact.
             </Text>
-            <ActionButton label="Check a backup phrase" icon="shield" variant="secondary" onPress={onOpenBackup} />
           </Card>
         ) : (
           <Card>
@@ -363,6 +367,11 @@ export function CheckView({
       <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: "800", color: t.ink, letterSpacing: -0.4 }}>
         Say “Read me your code.”
       </Text>
+      {remaining <= 5 ? (
+        <Banner kind="warn" body={`New code in ${remaining}s — wait for the next one before checking.`} />
+      ) : rotatedNotice ? (
+        <Banner kind="info" body="Code refreshed — ask them to read the new one." />
+      ) : null}
       {formatAddedRecency(person.pairedAtSec, nowSec) ? (
         <Banner
           kind="warn"

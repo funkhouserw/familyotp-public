@@ -66,5 +66,10 @@ it("reads a time however it is typed", () => {
   expect(readTime("1520")).toEqual({ hour: 15, minute: 20 });
   expect(readTime("15:20")).toEqual({ hour: 15, minute: 20 });
   expect(readTime("3:20")).toEqual({ hour: 3, minute: 20 });
-  for (const bad of ["", "15", "2560", "1275"]) expect(readTime(bad)).toBeNull();
+  expect(readTime("3:20 PM")).toEqual({ hour: 15, minute: 20 });
+  expect(readTime("3:20pm")).toEqual({ hour: 15, minute: 20 });
+  expect(readTime("12:15 AM")).toEqual({ hour: 0, minute: 15 });
+  expect(readTime("12:15 PM")).toEqual({ hour: 12, minute: 15 });
+  expect(readTime("9:05 a.m.")).toEqual({ hour: 9, minute: 5 });
+  for (const bad of ["", "15", "2560", "1275", "0:20 PM", "13:20 PM"]) expect(readTime(bad)).toBeNull();
 });

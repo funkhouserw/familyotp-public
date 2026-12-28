@@ -17,10 +17,12 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.familyotp.app"
+      "bundleIdentifier": "com.familyotp.app",
+      "buildNumber": "4"
     },
     "android": {
       "package": "com.familyotp.app",
+      "versionCode": 4,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
@@ -60,7 +62,8 @@
         {
           "faceIDPermission": "Used to confirm your identity before showing your own code, showing all codes, viewing backup phrases, or moving keys."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "web": {
       "bundler": "metro"

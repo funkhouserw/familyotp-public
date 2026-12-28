@@ -34,7 +34,7 @@
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>4</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>12.0</string>
 	<key>LSRequiresIPhoneOS</key>
@@ -54,6 +54,8 @@
 	<string>Used to confirm your identity before showing your own code, showing all codes, viewing backup phrases, or moving keys.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Used only when you pick a single contact photo or a temporary pairing QR screenshot. Photos stay on this phone and are never uploaded.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used only if you choose Save Image when sharing a temporary QR code.</string>
 	<key>RCTMetroPort</key>
 	<string>$(RCT_METRO_PORT)</string>
 	<key>RCTNewArchEnabled</key>

@@ -98,6 +98,8 @@ PODS:
     - ExpoModulesCore
   - ExpoSecureStore (58.0.4):
     - ExpoModulesCore
+  - ExpoSharing (58.0.25):
+    - ExpoModulesCore
   - ExpoSQLite (58.0.19):
     - ExpoModulesCore
   - ExpoStatusBar (58.0.6):
@@ -2190,6 +2192,7 @@ DEPENDENCIES:
   - ExpoModulesWorkletsAdapter (from `../node_modules/expo-modules-core`)
   - ExpoScreenCapture (from `../node_modules/expo-screen-capture/ios`)
   - ExpoSecureStore (from `../node_modules/expo-secure-store/ios`)
+  - ExpoSharing (from `../node_modules/expo-sharing/ios`)
   - ExpoSQLite (from `../node_modules/expo-sqlite/ios`)
   - ExpoStatusBar (from `../node_modules/expo-status-bar/ios`)
   - fast_float (from `build/rndeps-facades/fast_float`)
@@ -2330,6 +2333,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-screen-capture/ios"
   ExpoSecureStore:
     :path: "../node_modules/expo-secure-store/ios"
+  ExpoSharing:
+    :path: "../node_modules/expo-sharing/ios"
   ExpoSQLite:
     :path: "../node_modules/expo-sqlite/ios"
   ExpoStatusBar:
@@ -2538,6 +2543,7 @@ SPEC CHECKSUMS:
   ExpoModulesWorkletsAdapter: c360d4e5d20d1b611b1da241d84d5d827db4627c
   ExpoScreenCapture: 9d9d0f0ea42a137396791b9a91d5c5ff3bb3b7eb
   ExpoSecureStore: d2b79661c39643665b44a2fb1369031badb9fccd
+  ExpoSharing: dfafadcb74c9a6e640c1ade1633cdd54d4d188c4
   ExpoSQLite: ab8bf5403a510847899328c1447da8338a14f838
   ExpoStatusBar: 2c483956629695fe37c84629ba590c7e5025a8b0
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4

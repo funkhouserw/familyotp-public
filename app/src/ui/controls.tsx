@@ -104,7 +104,7 @@ export function ScreenShell({
   const t = useAppTheme();
   const bg = bgOverride ?? t.bg;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={["top", "bottom", "left", "right"]}>
       <StatusBar barStyle={isPaleHex(bg) ? "dark-content" : "light-content"} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -697,10 +697,9 @@ export function CodeTokenSvg({
   const cDef = color ? COLOR_BY_ID[color] : undefined;
   const fillHex = cDef?.hex ?? t.ink;
   const patColor = cDef?.patternColor ?? t.bg;
-  const strokeHex =
-    color === "black" && t.isDark
-      ? "#E2E8F0"
-      : cDef?.strokeHex ?? (t.isDark ? t.bg : "#0E1310");
+  const strokeHex = t.isDark
+    ? "#E2E8F0"
+    : cDef?.strokeHex ?? "#0E1310";
   const patId = `fotp-pat-${color ?? "mono"}-${uid}`;
   const path = SHAPE_PATH[shape ?? "square"];
 

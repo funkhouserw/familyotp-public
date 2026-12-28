@@ -6,7 +6,7 @@
   <title>Family OTP Guide — How to set up, pair, and verify calls with family</title>
   <meta
     name="description"
-    content="Step-by-step guide to Family OTP with real iPhone screenshots: pairing in person or with 4 silly sentences, choosing formats for aging parents and kids, Child Mode, shared group codes, older message timestamps, and paper backups."
+    content="Step-by-step guide to Family OTP with real iPhone screenshots: pairing via temporary QR or 4 silly sentences, choosing formats for aging parents and kids, Limited access mode, shared group codes, older message timestamps, and paper backups."
   />
   <link rel="canonical" href="https://familyotp.com/guide/" />
   <meta property="og:title" content="Family OTP Guide — Setup, screenshots, and tips" />
@@ -131,7 +131,7 @@
           <a href="#checking">Checking calls</a>
           <a href="#formats">Formats &amp; timers</a>
           <a href="#seniors">Aging parents</a>
-          <a href="#kids">Kids &amp; Child Mode</a>
+          <a href="#kids">Limited access mode</a>
           <a href="#groups">Shared groups</a>
           <a href="#messages">Older texts</a>
           <a href="#backups">Backups &amp; new phones</a>
@@ -149,19 +149,19 @@
 
         <div class="guide-cards-2">
           <div class="tip-box">
-            <h3>When you are together</h3>
+            <h3>Share your temporary QR</h3>
             <ol class="guide-list">
               <li>Tap <strong>+ → Add someone</strong> on both phones.</li>
-              <li>Scan each other’s QR code once.</li>
+              <li>Scan each other’s QR code — or tap <strong>Share QR</strong> to send the temporary image through your regular messaging app.</li>
               <li>Name each other and pick a code format and refresh rate.</li>
             </ol>
           </div>
           <div class="tip-box">
-            <h3>When you live far apart</h3>
+            <h3>Or use 4 silly sentences</h3>
             <ol class="guide-list">
-              <li>Choose <strong>Share sentences</strong> instead of QR.</li>
-              <li>Text the 4 silly sentences (20–26 words with typo checks) using your regular messaging app.</li>
-              <li>Read the <strong>6 safety words</strong> aloud on a call (words 1–3, then 4–6) to confirm nobody swapped the message.</li>
+              <li>Copy the 4 silly sentences (20–26 words with typo checks) and send them over text or email.</li>
+              <li>On the other phone, paste them in <strong>Add someone</strong> to complete the swap.</li>
+              <li><em>Optional:</em> compare all <strong>6 safety words</strong> aloud on a call to confirm nobody swapped the message.</li>
             </ol>
           </div>
         </div>
@@ -182,9 +182,9 @@
             </p>
             <ul class="guide-list">
               <li><strong>See one person’s code right away:</strong> Tap their name on <em>Who’s calling?</em> to view their live code immediately.</li>
-              <li><strong>Optional blind check:</strong> Turn on <em>Hide code &amp; type what they say</em> per contact (or for all contacts in Settings) if you want to avoid accidentally reading the answer out loud. It is off by default for regular contacts.</li>
+              <li><strong>Optional Hidden mode:</strong> Turn on <em>Hidden mode (type what they say)</em> per contact (off by default), or for all contacts in Settings, if you want to avoid accidentally reading the answer out loud.</li>
               <li><strong>Show all codes at once:</strong> Tapping <em>Show all codes</em> on the Contacts list warns about shoulder-surfing, asks for Face ID, fingerprint, or your phone passcode, and automatically re-hides the list when you leave the app.</li>
-              <li><strong>Show your own code:</strong> Tap <em>My passcode</em> or <em>I called them — show my code</em> (also protected by device unlock).</li>
+              <li><strong>Show your own code:</strong> Tap <em>My codes</em> or <em>I called them — show my code</em>. Unlock once with Face ID, fingerprint, or your passcode to view your outgoing codes for the rest of the session (auto-locks when you leave the app). Every person gets their own unique code so nobody else can reuse it.</li>
             </ul>
             <div class="tip-box tip-inline">
               <strong>Money or secrecy rule:</strong> Even if a code matches, hang up and call back on a number you already saved before sending money, buying gift cards, or sharing passwords. A matching code cannot stop someone who is being pressured or relayed live on a second line.
@@ -379,15 +379,15 @@
       <div class="container">
         <div class="guide-split">
           <div>
-            <h2>5. Kids and Child Mode</h2>
+            <h2>5. Limited access mode</h2>
             <p class="body-copy">
-              Turn on <strong>Child Mode</strong> in Settings to simplify the app for a child’s phone or tablet.
+              Turn on <strong>Limited access mode</strong> in Settings to simplify the app for a child, an older relative, or any shared phone or tablet.
             </p>
             <ul class="guide-list">
               <li><strong>Big contact buttons:</strong> Shows large round faces (or silhouettes) instead of lists, menus, or numbers. Add a photo one at a time without giving the app access to the whole photo library.</li>
-              <li><strong>PIN-locked Settings:</strong> Changing contacts, formats, or turning off Child Mode sits behind a 4-digit grown-up PIN (hashed with PBKDF2 and lockout delays).</li>
-              <li><strong>No live answers on the home screen:</strong> Codes stay hidden until the child picks who is calling, and blind matching (tapping the shapes, colors, or numbers they hear) is turned on by default.</li>
-              <li><strong>Clear stop button:</strong> If someone refuses or fails to give a matching code, the screen tells the child to hang up and find a grown-up.</li>
+              <li><strong>PIN-locked Settings:</strong> Changing contacts, formats, or turning off Limited access mode sits behind a 4-digit Settings PIN (hashed with PBKDF2 and lockout delays), with Face ID / passcode recovery if forgotten.</li>
+              <li><strong>Hidden mode on by default:</strong> Live answers stay hidden until the person picks who is calling and types or taps what they hear, so a caller can’t fish for the answer.</li>
+              <li><strong>Clear stop button:</strong> If someone refuses or fails to give a matching code, the screen tells them to hang up and call back or find someone they trust.</li>
             </ul>
           </div>
 
@@ -413,7 +413,7 @@
                 <div class="iphone-viewport">
                   <img
                     src="../screenshots/screen-child.png"
-                    alt="Real iPhone screenshot of Family OTP Child Mode showing large round contact buttons and a locked Settings button."
+                    alt="Real iPhone screenshot of Family OTP Limited access mode showing large round contact buttons and a locked Settings button."
                     width="780"
                     height="1688"
                     loading="lazy"
@@ -422,7 +422,7 @@
                 <div class="ios-homebar" aria-hidden="true"><span></span></div>
               </div>
             </div>
-            <figcaption>Child Mode home screen with big buttons and PIN-locked Settings.</figcaption>
+            <figcaption>Limited access mode home screen with big buttons and PIN-locked Settings.</figcaption>
           </figure>
         </div>
       </div>
@@ -437,9 +437,9 @@
               By default, groups are just folders (like <em>My Coworkers</em> or <em>My Friends</em>) to organize contacts. You can also turn on one <strong>shared group code</strong> for a group like <em>My Family</em> so everyone in the chat sees the same changing code.
             </p>
             <ul class="guide-list">
-              <li><strong>Adding members:</strong> Open the group and tap <em>Invite to group</em> to create a 10-minute QR code or offline <code>familyotp://group?d=…</code> link you send over your own chat app.</li>
-              <li><strong>Difference from 1-on-1 codes:</strong> Shared group codes only prove someone in the group holds the shared code. Group invites are 1-way time-masked links for convenience, not end-to-end encrypted to a single recipient.</li>
-              <li><strong>Rotating a leaked code:</strong> If you think an invite was forwarded or seen by someone else, tap <em>Change format or rotate code</em> and share a fresh invite.</li>
+              <li><strong>Less secure than 1-on-1 codes:</strong> Shared group codes are inherently less secure because everyone in the group shares one key and sees the same code. Use 1-on-1 codes for money or high-stakes calls.</li>
+              <li><strong>Managing via the ••• menu:</strong> The group screen keeps the live shared code front and center. Tap <strong>•••</strong> in the top corner to invite people (10-minute QR code or offline <code>familyotp://group?d=…</code> link), check an older group code, change format, rotate the secret, or turn it off.</li>
+              <li><strong>Rotating a leaked code:</strong> If you think an invite was forwarded or seen by someone else, tap <strong>••• → Change format or rotate code</strong> and share a fresh invite.</li>
             </ul>
           </div>
 

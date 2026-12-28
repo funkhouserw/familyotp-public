@@ -23,6 +23,7 @@ export type V2Route =
   | { name: "move-old" }
   | { name: "move-new" }
   | { name: "practice" }
+  | { name: "how-it-works" }
   | { name: "clock"; back?: V2Route }
   | { name: "kid-safety" }
   | { name: "privacy" }

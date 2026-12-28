@@ -51,7 +51,7 @@ const MAX_INPUT_LENGTH = 4096;
 const SANE_MIN_UNIX_SEC = 1_577_836_800; // 2020-01-01
 const SANE_MAX_UNIX_SEC = 4_102_444_800; // 2100-01-01
 
-const BUCKET_OFFSETS = [0, -1, 1, -2, -3, -4, -5, -6, -7, -8, -9, -10] as const;
+const BUCKET_OFFSETS = [0, -1, 1, -2, 2, -3, -4, -5, -6, -7, -8, -9, -10] as const;
 
 export type GroupInviteErrorCode = "invalid-input" | "expired-or-invalid" | "ambiguous";
 

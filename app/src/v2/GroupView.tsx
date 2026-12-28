@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, Share, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, Share, Text, TextInput, useWindowDimensions, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { QrScannerBox } from "../components/QrScannerBox";
 import { RealQrCode } from "../components/RealQrCode";
+import { shareQrImageNative } from "../components/shareQrImage";
 import { wipeBytes } from "../core/encoding";
 import { decodeGroupInvite, GroupInviteError } from "../core/groupInvite";
 import {
@@ -79,7 +80,14 @@ export function GroupDetailView({
     createGroupInvite
   } = useFamilyOtp();
 
-  usePreventScreenCapture(Boolean(group.sharedCodeEnabled) && meta.blockScreenshots !== false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [setupSheetOpen, setSetupSheetOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [disableConfirmOpen, setDisableConfirmOpen] = useState(false);
+  const menuTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Allow screenshots/sharing while the 10-min temporary invite sheet is open.
+  usePreventScreenCapture(Boolean(group.sharedCodeEnabled) && !inviteOpen && meta.blockScreenshots !== false);
 
   const [pinMsg, setPinMsg] = useState<string | null>(null);
   const [revealSheetOpen, setRevealSheetOpen] = useState(false);
@@ -95,9 +103,6 @@ export function GroupDetailView({
   const [manageSheetOpen, setManageSheetOpen] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const copyCodeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // 10-min time-masked invite sheet
-  const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteData, setInviteData] = useState<{ token: string; url: string; expiresAtSec: number } | null>(null);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -107,8 +112,18 @@ export function GroupDetailView({
     return () => {
       if (copyCodeTimerRef.current) clearTimeout(copyCodeTimerRef.current);
       if (copyInviteTimerRef.current) clearTimeout(copyInviteTimerRef.current);
+      if (menuTimerRef.current) clearTimeout(menuTimerRef.current);
     };
   }, []);
+
+  const openAfterMenu = (fn: () => void) => {
+    if (menuTimerRef.current) clearTimeout(menuTimerRef.current);
+    if (Platform.OS === "ios") {
+      menuTimerRef.current = setTimeout(fn, 260);
+    } else {
+      fn();
+    }
+  };
 
   const members = useMemo(
     () => people.filter((p) => group.memberIds.includes(p.id)).sort((a, b) => a.name.localeCompare(b.name)),
@@ -206,6 +221,7 @@ export function GroupDetailView({
       presetId: setupPreset,
       periodSeconds: setupPeriod
     });
+    setSetupSheetOpen(false);
   };
 
   const handleRotateShared = async () => {
@@ -232,7 +248,7 @@ export function GroupDetailView({
             active={group.pinned}
             onPress={() => void togglePin()}
           />
-          <IconButton icon="edit" label="Edit group" onPress={onEdit} />
+          <IconButton icon="more" label="Group options" onPress={() => setMenuOpen(true)} />
         </View>
       }
     >
@@ -262,7 +278,7 @@ export function GroupDetailView({
         <Card style={{ gap: 12 }}>
           <View style={{ alignItems: "center", gap: 8 }}>
             <Text style={{ fontSize: 13, fontWeight: "800", color: t.inkSubtle, textTransform: "uppercase" }}>
-              Shared code for {group.name}
+              Shared code
             </Text>
             <LiveCodeStrip
               code={groupLiveCode}
@@ -276,85 +292,18 @@ export function GroupDetailView({
               {formatPasscodeLine(
                 (group.sharedPresetId as LivePresetId | undefined) ?? "n_6@v1",
                 groupPeriod
-              )}
-            </Text>
-            <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textAlign: "center" }}>
-              Proves someone in {group.name}. If it’s about money, call back first.
+              )}{" "}
+              · If it’s about money, call back first.
             </Text>
           </View>
           <ActionButton
-            label={copiedCode ? "Copied with time!" : "Copy with time (for email/text)"}
+            label={copiedCode ? "Copied with time!" : "Copy with time"}
             icon="copy"
             variant="secondary"
             onPress={() => void handleCopyGroupCodeWithTime()}
           />
-          <ActionButton
-            label="Invite to group (10-min QR / link)"
-            icon="share"
-            variant="primary"
-            onPress={() => void openFreshInvite()}
-          />
-          {onCheckOlderCode ? (
-            <ActionButton
-              label="Check an older group code"
-              icon="text"
-              variant="ghost"
-              onPress={onCheckOlderCode}
-            />
-          ) : null}
-          <ActionButton
-            label="Change format or rotate code"
-            icon="refresh"
-            variant="ghost"
-            onPress={() => {
-              setSetupPreset((group.sharedPresetId as LivePresetId | undefined) ?? "n_6@v1");
-              setSetupPeriod(groupPeriod);
-              setManageSheetOpen(true);
-            }}
-          />
         </Card>
-      ) : (
-        <Card style={{ gap: 10 }}>
-          <Text style={{ fontSize: 16, fontWeight: "800", color: t.ink }}>
-            Want one shared code for this group?
-          </Text>
-          <Text style={{ fontSize: 14, lineHeight: 20, color: t.inkMuted }}>
-            Everyone in {group.name} sees the same cycling code — handy for quick family chats and group emails. Use 1-on-1 codes for high-stakes calls.
-          </Text>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textTransform: "uppercase" }}>
-            Refresh rate
-          </Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {ALLOWED_PERIODS.map((sec) => (
-              <Chip
-                key={sec}
-                label={formatRateShort(sec)}
-                selected={setupPeriod === sec}
-                onPress={() => setSetupPeriod(sec)}
-              />
-            ))}
-          </View>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textTransform: "uppercase" }}>
-            Format
-          </Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {(APPROVED_LIVE_PRESETS as readonly LivePresetId[]).map((preset) => (
-              <Chip
-                key={preset}
-                label={formatPresetShort(preset)}
-                selected={setupPreset === preset}
-                onPress={() => setSetupPreset(preset)}
-              />
-            ))}
-          </View>
-          <ActionButton
-            label="Turn on shared group code"
-            icon="key"
-            variant="primary"
-            onPress={() => void handleEnableShared()}
-          />
-        </Card>
-      )}
+      ) : null}
 
       {members.length > 0 ? <SectionLabel>Members on this phone</SectionLabel> : null}
 
@@ -386,7 +335,9 @@ export function GroupDetailView({
                 accessibilityLabel="Hide all codes"
                 onPress={() => onSetShowAllCodes?.(false)}
                 style={({ pressed }) => ({
-                  paddingHorizontal: 12,
+                  minHeight: 48,
+                  justifyContent: "center",
+                  paddingHorizontal: 14,
                   paddingVertical: 6,
                   borderRadius: 999,
                   backgroundColor: t.surface,
@@ -411,7 +362,8 @@ export function GroupDetailView({
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 6,
-                  paddingHorizontal: 14,
+                  minHeight: 48,
+                  paddingHorizontal: 16,
                   paddingVertical: 8,
                   borderRadius: 999,
                   backgroundColor: t.surface,
@@ -433,10 +385,12 @@ export function GroupDetailView({
           <View style={{ paddingHorizontal: 18, paddingTop: 10, gap: 12 }}>
             <Text style={{ fontSize: 16, color: t.inkMuted }}>
               {group.sharedCodeEnabled
-                ? "Nobody from your 1-on-1 contacts is listed here yet — tap Invite above to share the group code with anyone."
+                ? "No one from your 1-on-1 list is in this group yet. Tap ••• above to invite people or edit members."
                 : "No one is in this group yet."}
             </Text>
-            <ActionButton label="Add people from your list" icon="edit" variant="secondary" onPress={onEdit} />
+            {!group.sharedCodeEnabled ? (
+              <ActionButton label="Add people from your list" icon="edit" variant="secondary" onPress={onEdit} />
+            ) : null}
           </View>
         ) : (
           members.map((p) => {
@@ -525,6 +479,122 @@ export function GroupDetailView({
         )}
       </View>
 
+      {/* Group options menu (•••) */}
+      <SheetModal
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        title={group.name}
+        reduceMotion={meta.reduceMotion}
+      >
+        <View style={{ marginHorizontal: -18 }}>
+          {group.sharedCodeEnabled ? (
+            <>
+              <ListRow
+                leading={<AppIcon name="share" size={22} color={t.ink} />}
+                title="Invite to group"
+                subtitle="Share 10-min QR code or link"
+                trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+                onPress={() => {
+                  setMenuOpen(false);
+                  openAfterMenu(() => void openFreshInvite());
+                }}
+              />
+              {onCheckOlderCode ? (
+                <ListRow
+                  leading={<AppIcon name="text" size={22} color={t.ink} />}
+                  title="Check an older group code"
+                  subtitle="Verify a code from an earlier email or text"
+                  trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    onCheckOlderCode();
+                  }}
+                />
+              ) : null}
+              <ListRow
+                leading={<AppIcon name="refresh" size={22} color={t.ink} />}
+                title="Change format or rotate code"
+                subtitle="Update style, rotate secret, or turn off"
+                trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+                onPress={() => {
+                  setMenuOpen(false);
+                  openAfterMenu(() => {
+                    setSetupPreset((group.sharedPresetId as LivePresetId | undefined) ?? "n_6@v1");
+                    setSetupPeriod(groupPeriod);
+                    setManageSheetOpen(true);
+                  });
+                }}
+              />
+            </>
+          ) : (
+            <ListRow
+              leading={<AppIcon name="key" size={22} color={t.ink} />}
+              title="Turn on shared group code"
+              subtitle="Give everyone in this group one cycling code"
+              trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+              onPress={() => {
+                setMenuOpen(false);
+                openAfterMenu(() => setSetupSheetOpen(true));
+              }}
+            />
+          )}
+          <ListRow
+            leading={<AppIcon name="edit" size={22} color={t.ink} />}
+            title="Edit group & members"
+            subtitle="Rename group, pick members, or delete"
+            trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+            onPress={() => {
+              setMenuOpen(false);
+              onEdit();
+            }}
+          />
+        </View>
+      </SheetModal>
+
+      {/* Turn on shared group code sheet */}
+      <SheetModal
+        visible={setupSheetOpen}
+        onClose={() => setSetupSheetOpen(false)}
+        title="Turn on shared group code"
+        reduceMotion={meta.reduceMotion}
+      >
+        <Text style={{ fontSize: 14, lineHeight: 20, color: t.inkMuted }}>
+          Everyone in {group.name} sees the same cycling code — handy for quick family chats and group emails. Use 1-on-1 codes for high-stakes calls.
+        </Text>
+        <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textTransform: "uppercase" }}>
+          Refresh rate
+        </Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {ALLOWED_PERIODS.map((sec) => (
+            <Chip
+              key={sec}
+              label={formatRateShort(sec)}
+              selected={setupPeriod === sec}
+              onPress={() => setSetupPeriod(sec)}
+            />
+          ))}
+        </View>
+        <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textTransform: "uppercase" }}>
+          Format
+        </Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {(APPROVED_LIVE_PRESETS as readonly LivePresetId[]).map((preset) => (
+            <Chip
+              key={preset}
+              label={formatPresetShort(preset)}
+              selected={setupPreset === preset}
+              onPress={() => setSetupPreset(preset)}
+            />
+          ))}
+        </View>
+        <ActionButton
+          label="Turn on shared group code"
+          icon="key"
+          variant="primary"
+          onPress={() => void handleEnableShared()}
+        />
+      </SheetModal>
+
       {/* 10-minute time-masked Invite Sheet */}
       <SheetModal
         visible={inviteOpen}
@@ -568,7 +638,20 @@ export function GroupDetailView({
               </Text>
               <View style={{ width: "100%", gap: 8 }}>
                 <ActionButton
-                  label={copiedInvite ? "Link copied!" : "Copy familyotp:// link"}
+                  label="Share QR image"
+                  icon="share"
+                  variant="primary"
+                  onPress={() =>
+                    void shareQrImageNative({
+                      qrPayload: inviteData.token,
+                      fallbackMessage: `Join my Family OTP group “${group.name}” (expires in 10 minutes):\n${inviteData.url}`,
+                      filename: "familyotp-group-invite.png",
+                      dialogTitle: `Share invite QR for ${group.name}`
+                    })
+                  }
+                />
+                <ActionButton
+                  label={copiedInvite ? "Link copied!" : "Copy invite link"}
                   icon="copy"
                   variant="secondary"
                   onPress={() => void handleCopyInviteLink()}
@@ -576,7 +659,7 @@ export function GroupDetailView({
                 <ActionButton
                   label="Share invite link"
                   icon="share"
-                  variant="primary"
+                  variant="secondary"
                   onPress={() => void handleShareInviteLink()}
                 />
               </View>
@@ -627,8 +710,31 @@ export function GroupDetailView({
         <ActionButton
           label="Turn off shared group code"
           variant="danger"
-          onPress={() => void handleDisableShared()}
+          onPress={() => {
+            setManageSheetOpen(false);
+            openAfterMenu(() => setDisableConfirmOpen(true));
+          }}
         />
+      </SheetModal>
+
+      <SheetModal
+        visible={disableConfirmOpen}
+        onClose={() => setDisableConfirmOpen(false)}
+        title="Turn off shared group code?"
+        reduceMotion={meta.reduceMotion}
+      >
+        <Text style={{ fontSize: 16, lineHeight: 23, color: t.inkMuted }}>
+          This permanently deletes the shared code for {group.name} on this phone. Everyone else will stop matching this phone until you turn it back on and share a new invite.
+        </Text>
+        <ActionButton
+          label="Yes, turn it off"
+          variant="danger"
+          onPress={() => {
+            setDisableConfirmOpen(false);
+            void handleDisableShared();
+          }}
+        />
+        <ActionButton label="Keep shared code" variant="secondary" onPress={() => setDisableConfirmOpen(false)} />
       </SheetModal>
 
       <SheetModal

@@ -82,9 +82,24 @@ export async function checkTyped({
   return hereSaid === "future-refused" ? { status: "future", unix: hereUnix } : { status: "wrong" };
 }
 
-/** "1520", "15:20" or "3:20" as an hour and minute. A stamp writes the time in 24 hours, so read it that way. */
+/**
+ * Reads a time like "1520", "15:20", "3:20", "3:20 PM", "12:15 AM", or "12:15pm".
+ * Without AM/PM, treats the time as 24-hour clock.
+ */
 export function readTime(text: string): { hour: number; minute: number } | null {
-  const d = text.replace(/\D/g, "");
+  const trimmed = text.trim();
+  const meridiemMatch = trimmed.match(/^(.*?)\s*([ap])\.?m\.?$/i);
+  if (meridiemMatch) {
+    const numPart = meridiemMatch[1].replace(/\D/g, "");
+    const isPm = meridiemMatch[2].toLowerCase() === "p";
+    if (numPart.length < 3 || numPart.length > 4) return null;
+    const rawHour = Number(numPart.slice(0, -2));
+    const minute = Number(numPart.slice(-2));
+    if (rawHour < 1 || rawHour > 12 || minute > 59) return null;
+    const hour = isPm ? (rawHour === 12 ? 12 : rawHour + 12) : rawHour === 12 ? 0 : rawHour;
+    return { hour, minute };
+  }
+  const d = trimmed.replace(/\D/g, "");
   if (d.length < 3 || d.length > 4) return null;
   const hour = Number(d.slice(0, -2));
   const minute = Number(d.slice(-2));

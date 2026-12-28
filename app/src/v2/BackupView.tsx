@@ -7,7 +7,7 @@ import { useFamilyOtp } from "../state/store";
 import { requireDeviceAuth, type DeviceAuthResult } from "../storage/deviceAuth";
 import { usePreventScreenCapture } from "../storage/screenCapture";
 import type { PersonRecord } from "../storage/vault";
-import { ActionButton, Banner, Card, Chip, ScreenShell, SectionLabel } from "../ui/controls";
+import { ActionButton, Banner, Card, Chip, ScreenShell, SectionLabel, SheetModal } from "../ui/controls";
 
 /** Per-person one-time backup phrases (S22, §3.6, Q4). Device auth required to reveal your own. */
 export function BackupView({
@@ -34,6 +34,7 @@ export function BackupView({
   const [checkMsg, setCheckMsg] = useState<{ kind: "match" | "warn" | "stop"; text: string } | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [authMsg, setAuthMsg] = useState<string | null>(null);
+  const [confirmBurnSlot, setConfirmBurnSlot] = useState<number | null>(null);
   const checkingRef = useRef(false);
 
   useEffect(() => {
@@ -99,8 +100,16 @@ export function BackupView({
     <ScreenShell title="Backup phrases" onBack={onBack}>
       <Banner
         kind="info"
-        body={`For when ${person.name}’s phone is dead or unavailable. Each phrase works until it’s used — never text it or read it to someone who called you.`}
+        body={`Ask for ${person.name}’s backup phrase if their phone is dead. Never read your own phrases to an unexpected caller.`}
       />
+
+      {attemptsLeft === 0 ? (
+        <Banner
+          kind="stop"
+          title="Locked after 3 wrong tries"
+          body={`Re-add ${person.name} safely after calling them back on a number you know to reset backup phrases.`}
+        />
+      ) : null}
 
       <SectionLabel>Check {person.name}’s phrase</SectionLabel>
       <Text style={{ fontSize: 14, color: theirUnusedSlots <= 0 ? t.danger : t.inkMuted }}>
@@ -179,11 +188,12 @@ export function BackupView({
                   <Chip
                     label="Mark used"
                     selected={false}
-                    onPress={() => void burnPersonBackupSlot(person.id, "me", slot.slot)}
+                    onPress={() => setConfirmBurnSlot(slot.slot)}
                   />
                 ) : null}
               </View>
               <Text
+                accessibilityLabel={slot.burned ? `${slot.phrase} (already used)` : slot.phrase}
                 style={{
                   fontSize: 18,
                   fontWeight: "800",
@@ -201,6 +211,27 @@ export function BackupView({
           </Text>
         </Card>
       )}
+
+      <SheetModal
+        visible={confirmBurnSlot !== null}
+        onClose={() => setConfirmBurnSlot(null)}
+        title={`Mark phrase #${confirmBurnSlot ?? ""} as used?`}
+        reduceMotion={meta.reduceMotion}
+      >
+        <Text style={{ fontSize: 16, lineHeight: 23, color: t.inkMuted }}>
+          Once marked as used, this backup phrase cannot be undone on this phone.
+        </Text>
+        <ActionButton
+          label="Yes, mark as used"
+          variant="danger"
+          onPress={() => {
+            const slot = confirmBurnSlot;
+            setConfirmBurnSlot(null);
+            if (slot !== null) void burnPersonBackupSlot(person.id, "me", slot);
+          }}
+        />
+        <ActionButton label="Cancel" variant="secondary" onPress={() => setConfirmBurnSlot(null)} />
+      </SheetModal>
     </ScreenShell>
   );
 }

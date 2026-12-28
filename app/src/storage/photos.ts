@@ -103,11 +103,9 @@ export async function pickSingleContactPhoto(): Promise<PickedPhotoResult> {
     if (tempUri && tempUri.startsWith("file://")) {
       try {
         const FS = await import("expo-file-system");
-        if (typeof (FS as { deleteAsync?: unknown }).deleteAsync === "function") {
-          await (FS as { deleteAsync: (uri: string, opts?: { idempotent?: boolean }) => Promise<void> }).deleteAsync(
-            tempUri,
-            { idempotent: true }
-          );
+        if (typeof FS.File === "function") {
+          const tempFile = new FS.File(tempUri);
+          if (tempFile.exists) tempFile.delete();
         }
       } catch {
         // Best-effort temp cache cleanup

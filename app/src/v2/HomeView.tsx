@@ -149,7 +149,7 @@ export function HomeView({
   const userName = meta.defaultDisplayName?.trim() || "Me";
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={["top", "bottom", "left", "right"]}>
       {/* Top header */}
       <View
         style={{
@@ -277,7 +277,9 @@ export function HomeView({
                 accessibilityLabel="Hide all codes"
                 onPress={() => onSetShowAllCodes?.(false)}
                 style={({ pressed }) => ({
-                  paddingHorizontal: 12,
+                  minHeight: 48,
+                  justifyContent: "center",
+                  paddingHorizontal: 14,
                   paddingVertical: 6,
                   borderRadius: 999,
                   backgroundColor: t.surface,
@@ -302,7 +304,8 @@ export function HomeView({
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 6,
-                  paddingHorizontal: 14,
+                  minHeight: 48,
+                  paddingHorizontal: 16,
                   paddingVertical: 8,
                   borderRadius: 999,
                   backgroundColor: t.surface,
@@ -544,9 +547,9 @@ export function HomeView({
           }}
         >
           <ActionButton
-            label="My passcode"
+            label="My codes"
             icon="key"
-            variant="primary"
+            variant="secondary"
             onPress={onOpenMyCodes}
           />
           <ActionButton

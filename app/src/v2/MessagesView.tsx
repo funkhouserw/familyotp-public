@@ -481,6 +481,8 @@ export function MessagesView({
                   setResult(null);
                 }}
                 multiline
+                autoCorrect={false}
+                autoCapitalize="none"
                 placeholder="Paste e.g. “482 910 — 2026-12-24 07:56 -08:00”"
                 placeholderTextColor={t.inkSubtle}
                 accessibilityLabel="Paste message to check"
@@ -496,7 +498,29 @@ export function MessagesView({
                   textAlignVertical: "top"
                 }}
               />
-              <ActionButton label="Check it" variant="primary" onPress={() => void handleCheckPaste()} />
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                <ActionButton
+                  label="Paste from clipboard"
+                  icon="copy"
+                  variant="secondary"
+                  onPress={() => {
+                    void (async () => {
+                      try {
+                        const Clipboard = await import("expo-clipboard");
+                        const text = await Clipboard.getStringAsync();
+                        if (text) {
+                          setPasteInput(text);
+                          setResult(null);
+                        }
+                      } catch {
+                        // Clipboard optional
+                      }
+                    })();
+                  }}
+                  style={{ flex: 1 }}
+                />
+                <ActionButton label="Check it" variant="primary" onPress={() => void handleCheckPaste()} style={{ flex: 1 }} />
+              </View>
             </>
           ) : (
             <Card>
@@ -526,16 +550,18 @@ export function MessagesView({
               />
               <View style={{ flexDirection: "row", gap: 10 }}>
                 <View style={{ flex: 1, gap: 6 }}>
-                  <Text style={{ fontSize: 14, fontWeight: "700", color: t.ink }}>Time (24h)</Text>
+                  <Text style={{ fontSize: 14, fontWeight: "700", color: t.ink }}>Time</Text>
                   <TextInput
                     value={manualTime}
                     onChangeText={(v) => {
                       setManualTime(v);
                       setResult(null);
                     }}
-                    placeholder="07:56"
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                    placeholder="e.g. 3:20 PM or 15:20"
                     placeholderTextColor={t.inkSubtle}
-                    accessibilityLabel="Message time in 24-hour HH:MM format"
+                    accessibilityLabel="Message time, such as 3:20 PM or 15:20"
                     style={{
                       minHeight: 48,
                       borderRadius: 14,
@@ -579,6 +605,8 @@ export function MessagesView({
                   setManualCode(v);
                   setResult(null);
                 }}
+                autoCorrect={false}
+                autoCapitalize="none"
                 placeholder={selected ? placeholderForPreset(selected.presetId) : "482 910"}
                 placeholderTextColor={t.inkSubtle}
                 accessibilityLabel="Code from message"

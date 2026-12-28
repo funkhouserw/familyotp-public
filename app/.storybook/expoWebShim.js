@@ -70,6 +70,10 @@ export async function openDatabaseAsync() {
 }
 
 export async function deleteAsync() {}
+export async function isAvailableAsync() {
+  return false;
+}
+export async function shareAsync() {}
 
 export default {
   useCameraPermissions,
@@ -94,5 +98,7 @@ export default {
   setItemAsync,
   deleteItemAsync,
   openDatabaseAsync,
-  deleteAsync
+  deleteAsync,
+  isAvailableAsync,
+  shareAsync
 };

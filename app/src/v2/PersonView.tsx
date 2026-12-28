@@ -23,6 +23,7 @@ import { AppIcon } from "../ui/icons";
 
 export function PersonView({
   person,
+  myCodesUnlocked = false,
   onBack,
   onCheck,
   onProveItsMe,
@@ -34,6 +35,7 @@ export function PersonView({
   onRemoved
 }: {
   person: PersonRecord;
+  myCodesUnlocked?: boolean;
   onBack: () => void;
   onCheck: () => void;
   onProveItsMe: () => void;
@@ -196,7 +198,7 @@ export function PersonView({
       )}
       <ActionButton
         label={`I called ${person.name} — show my code`}
-        subtitle="Unlocks with Face ID, fingerprint, or passcode"
+        subtitle={myCodesUnlocked ? "Tap to show your code" : "Unlocks once with Face ID, fingerprint, or passcode"}
         icon="lock"
         variant="secondary"
         onPress={onProveItsMe}
@@ -225,20 +227,21 @@ export function PersonView({
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 16, fontWeight: "700", color: t.ink }}>
-              Hide code &amp; type what they say
+              Hidden mode (type what they say)
             </Text>
             <Text style={{ fontSize: 14, color: t.inkMuted }}>
               {globalBlind
-                ? "Currently turned on for all contacts in Settings. You can also keep it on just for this person."
-                : `Off by default. Turn on for ${person.name} if you want to type their code without seeing it first (prevents accidentally giving hints).`}
+                ? "Turned on for all contacts in Settings."
+                : `Off by default. Turn on for ${person.name} to hide their code until you type what they read out.`}
             </Text>
           </View>
           <Switch
-            value={perContactBlind}
+            value={globalBlind || perContactBlind}
+            disabled={globalBlind}
             onValueChange={(next) => void updatePersonMeta(person.id, { requireBlindCheck: next })}
-            trackColor={{ false: t.controlBorder, true: t.accent }}
-            thumbColor={t.surface}
-            accessibilityLabel={`Hide code and type what ${person.name} says`}
+            trackColor={{ false: t.switchTrackOff, true: t.switchTrackOn }}
+            thumbColor={globalBlind || perContactBlind ? t.switchThumbOn : t.switchThumbOff}
+            accessibilityLabel={`Hidden mode for ${person.name}`}
           />
         </View>
         <ActionButton

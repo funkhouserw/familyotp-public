@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Text, TextInput, useWindowDimensions, View } from "react-native";
+import { BackHandler, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { QrScannerBox } from "../components/QrScannerBox";
 import { RealQrCode } from "../components/RealQrCode";
 import {
@@ -12,7 +12,7 @@ import { useAppTheme } from "../design/theme";
 import { useFamilyOtp } from "../state/store";
 import { requireDeviceAuth, type DeviceAuthResult } from "../storage/deviceAuth";
 import { usePreventScreenCapture } from "../storage/screenCapture";
-import { ActionButton, Banner, Card, ScreenShell } from "../ui/controls";
+import { ActionButton, Banner, Card, ScreenShell, SheetModal } from "../ui/controls";
 import { AppIcon } from "../ui/icons";
 
 /**
@@ -28,13 +28,14 @@ export function MoveOldPhoneView({
   onBack: () => void;
   onWiped: () => void;
 }) {
-  const { meta, people, exportEncryptedMoveBundle, wipeEverything } = useFamilyOtp();
+  const { meta, people, groups, exportEncryptedMoveBundle, wipeEverything } = useFamilyOtp();
   usePreventScreenCapture(meta.blockScreenshots !== false);
   const t = useAppTheme();
   const { width, height, fontScale } = useWindowDimensions();
   const stackButtons = fontScale > 1.35 || width < 340;
   const scannerHeight = Math.min(300, Math.round(height * 0.42));
   const qrSize = Math.max(170, Math.min(230, width - 92));
+  const hasAnythingToMove = people.length > 0 || groups.some((g) => g.sharedCodeEnabled);
 
   const [step, setStep] = useState<"auth" | "scan" | "show" | "confirm-wipe" | "wiped">("auth");
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +44,28 @@ export function MoveOldPhoneView({
   const [confirmCode, setConfirmCode] = useState("");
   const [typedConfirm, setTypedConfirm] = useState("");
   const busyRef = useRef(false);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (step === "confirm-wipe") {
+        setError(null);
+        setStep("show");
+        return true;
+      }
+      if (step === "show") {
+        setError(null);
+        setStep("scan");
+        return true;
+      }
+      if (step === "scan") {
+        setError(null);
+        setStep("auth");
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [step]);
 
   const startAuth = async () => {
     if (busyRef.current) return;
@@ -246,16 +269,16 @@ export function MoveOldPhoneView({
           label="Continue"
           icon="lock"
           variant="primary"
-          disabled={people.length === 0}
+          disabled={!hasAnythingToMove}
           onPress={() => void startAuth()}
         />
       }
     >
-      {people.length === 0 ? (
+      {!hasAnythingToMove ? (
         <Banner
           kind="info"
           title="Nothing to move yet"
-          body="There are no people on this phone to move. Add someone first before moving to a new phone."
+          body="There are no people or shared groups on this phone to move. Add someone first before moving to a new phone."
         />
       ) : null}
       <Banner
@@ -303,7 +326,27 @@ export function MoveNewPhoneView({
   const [totalExpected, setTotalExpected] = useState<number | null>(null);
   const [confirmCode, setConfirmCode] = useState("");
   const [movedCount, setMovedCount] = useState(0);
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (leaveConfirmOpen) {
+        setLeaveConfirmOpen(false);
+        return true;
+      }
+      if (step === "scan") {
+        setStep("show-init");
+        return true;
+      }
+      if (step === "done") {
+        setLeaveConfirmOpen(true);
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [step, leaveConfirmOpen]);
 
   const resetTransferSession = () => {
     wipeMoveReceiverSessionV2(sessionRef.current);
@@ -361,11 +404,12 @@ export function MoveNewPhoneView({
   };
 
   if (step === "done") {
+    const spokenCode = confirmCode.split("").join(" ");
     return (
       <ScreenShell
         title="Everyone is here"
         bgOverride={t.matchBg}
-        footer={<ActionButton label="Open my list" variant="primary" onPress={onDone} />}
+        footer={<ActionButton label="Open my list" variant="primary" onPress={() => setLeaveConfirmOpen(true)} />}
       >
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 16 }}>
           <AppIcon name="ok" size={64} color={t.matchInk} strokeWidth={3} />
@@ -376,6 +420,7 @@ export function MoveNewPhoneView({
             numberOfLines={1}
             adjustsFontSizeToFit
             maxFontSizeMultiplier={1.6}
+            accessibilityLabel={`Confirmation code: ${spokenCode}`}
             style={{ width: "100%", textAlign: "center", fontSize: 48, fontWeight: "800", color: t.matchInk, fontVariant: ["tabular-nums"] }}
           >
             {confirmCode}
@@ -384,16 +429,45 @@ export function MoveNewPhoneView({
             Moved {movedCount} {movedCount === 1 ? "person" : "people"}.
           </Text>
         </View>
+        <SheetModal
+          visible={leaveConfirmOpen}
+          onClose={() => setLeaveConfirmOpen(false)}
+          title="Entered the 6-digit code on your old phone?"
+          reduceMotion={meta.reduceMotion}
+        >
+          <Text style={{ fontSize: 16, lineHeight: 23, color: t.inkMuted }}>
+            Once you leave this screen, this 6-digit code cannot be shown again. Make sure you typed {spokenCode} into your old phone first.
+          </Text>
+          <ActionButton
+            label="Yes, I entered it — open my list"
+            variant="primary"
+            onPress={() => {
+              setLeaveConfirmOpen(false);
+              onDone();
+            }}
+          />
+          <ActionButton
+            label="Stay here"
+            variant="secondary"
+            onPress={() => setLeaveConfirmOpen(false)}
+          />
+        </SheetModal>
       </ScreenShell>
     );
   }
 
   if (step === "scan") {
+    const missingParts: number[] = [];
+    if (totalExpected) {
+      for (let i = 1; i <= totalExpected; i++) {
+        if (!scanned.has(i)) missingParts.push(i);
+      }
+    }
     return (
       <ScreenShell title="Scan encrypted QR parts" onBack={() => setStep("show-init")}>
         <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: t.inkMuted }}>
           {totalExpected
-            ? `Scanned ${scanned.size} of ${totalExpected} parts.`
+            ? `Scanned ${scanned.size} of ${totalExpected} parts.${missingParts.length > 0 && missingParts.length <= 4 ? ` Missing: ${missingParts.join(", ")}.` : ""}`
             : "Scan part 1 from your old phone."}
           {` (${Math.max(0, Math.floor((session.expiresAtSec - nowSec) / 60))}m left)`}
         </Text>

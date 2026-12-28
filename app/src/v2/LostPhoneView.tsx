@@ -8,10 +8,12 @@ import { ActionButton, Banner, ScreenShell, SheetModal } from "../ui/controls";
 /** Step 1: Confirm blocking a lost/stolen phone (C18, S18). */
 export function LostPhoneConfirmView({
   person,
+  sharedGroupNames = [],
   onBlock,
   onCancel
 }: {
   person: PersonRecord;
+  sharedGroupNames?: string[];
   onBlock: () => void;
   onCancel: () => void;
 }) {
@@ -22,7 +24,7 @@ export function LostPhoneConfirmView({
       onBack={onCancel}
       footer={
         <>
-          <ActionButton label="Block it now" icon="stop" variant="danger" onPress={onBlock} />
+          <ActionButton label="Block it on this phone" icon="stop" variant="danger" onPress={onBlock} />
           <ActionButton label="Cancel" variant="secondary" onPress={onCancel} />
         </>
       }
@@ -35,8 +37,15 @@ export function LostPhoneConfirmView({
       </Text>
       <Banner
         kind="warn"
-        body={`Blocking deletes ${person.name}’s secret from your phone right away. Anyone else who has ${person.name} in Family OTP needs to block it on their own phone too.`}
+        body={`This only deletes ${person.name}’s code on YOUR phone — it does not lock or wipe their device. Anyone else who has ${person.name} in Family OTP needs to block it on their own phone too.`}
       />
+      {sharedGroupNames.length > 0 ? (
+        <Banner
+          kind="warn"
+          title="Shared groups affected"
+          body={`They are also in shared group(s): ${sharedGroupNames.join(", ")}. Open those groups and rotate the shared code too.`}
+        />
+      ) : null}
     </ScreenShell>
   );
 }
@@ -48,9 +57,11 @@ export function LostPhoneConfirmView({
  */
 export function LostPhoneBlockedView({
   person,
+  sharedGroupNames = [],
   onDone
 }: {
   person: PersonRecord;
+  sharedGroupNames?: string[];
   onDone: () => void;
 }) {
   const t = useAppTheme();
@@ -63,8 +74,15 @@ export function LostPhoneBlockedView({
         <Avatar name={person.name} photoUri={person.photoUri} size={96} blocked />
       </View>
       <Text style={{ fontSize: 17, lineHeight: 25, color: t.ink }}>
-        Their old codes will not work on this phone anymore.
+        Their old 1-on-1 codes will not work on this phone anymore.
       </Text>
+      {sharedGroupNames.length > 0 ? (
+        <Banner
+          kind="warn"
+          title="Rotate shared group codes"
+          body={`They are also in shared group(s): ${sharedGroupNames.join(", ")}. Open those groups and rotate the shared code too.`}
+        />
+      ) : null}
       <Banner
         kind="info"
         title="When they have a new phone"
@@ -94,7 +112,7 @@ export function LostPhoneSureView({
       onBack={onNotYet}
       footer={
         <>
-          <ActionButton label="I’m sure — add them again" variant="primary" onPress={onSure} />
+          <ActionButton label="I called them myself — add them again" variant="primary" onPress={onSure} />
           <ActionButton label="Not yet" variant="secondary" onPress={onNotYet} />
           {onRemove ? (
             <ActionButton label={`Remove ${person.name}`} variant="ghost" onPress={() => setConfirmRemove(true)} />

@@ -64,7 +64,7 @@ const config: StorybookConfig = {
             replacement: "react-native-web"
           },
           {
-            find: /^(expo-camera|expo-clipboard|expo-image-picker|expo-screen-capture|expo-local-authentication|expo-haptics|expo-secure-store|expo-sqlite|expo-file-system)$/,
+            find: /^(expo-camera|expo-clipboard|expo-image-picker|expo-screen-capture|expo-local-authentication|expo-haptics|expo-secure-store|expo-sqlite|expo-file-system|expo-sharing)$/,
             replacement: path.resolve(here, "./expoWebShim.js")
           }
         ],
@@ -88,7 +88,8 @@ const config: StorybookConfig = {
           "expo-secure-store",
           "expo-sqlite",
           "expo-local-authentication",
-          "expo-modules-core"
+          "expo-modules-core",
+          "expo-sharing"
         ],
         esbuildOptions: {
           resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js"]

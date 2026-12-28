@@ -4,6 +4,7 @@ import { useCameraPermissions } from "expo-camera";
 import { ALLOWED_PERIODS, APPROVED_LIVE_PRESETS, type LivePresetId } from "../core/otp";
 import { useAppTheme, type AppearanceSetting } from "../design/theme";
 import { useFamilyOtp } from "../state/store";
+import { requireDeviceAuth, type DeviceAuthResult } from "../storage/deviceAuth";
 import {
   ActionButton,
   Banner,
@@ -19,11 +20,13 @@ import {
 import { AppIcon } from "../ui/icons";
 
 export function SettingsView({
+  mockAuthResult,
   onBack,
   onEnableChildMode,
   onChangeParentPin,
   onMoveOldPhone,
   onMoveNewPhone,
+  onHowItWorks,
   onClockCheck,
   onPractice,
   onKidSafety,
@@ -33,11 +36,13 @@ export function SettingsView({
   onEditGroup,
   onWiped
 }: {
+  mockAuthResult?: DeviceAuthResult;
   onBack: () => void;
   onEnableChildMode: () => void;
   onChangeParentPin: () => void;
   onMoveOldPhone: () => void;
   onMoveNewPhone: () => void;
+  onHowItWorks?: () => void;
   onClockCheck: () => void;
   onPractice: () => void;
   onKidSafety: () => void;
@@ -65,7 +70,9 @@ export function SettingsView({
     wipeEverything
   } = useFamilyOtp();
 
-  const [cameraPerm] = useCameraPermissions();
+  const [cameraPerm, , getCameraPerm] = useCameraPermissions();
+  const [liveCameraPerm, setLiveCameraPerm] = useState(cameraPerm);
+  const [eraseAuthMsg, setEraseAuthMsg] = useState<string | null>(null);
   const [passcodeStatus, setPasscodeStatus] = useState<"checking" | "set" | "missing" | "unknown">("checking");
   const [nameDraft, setNameDraft] = useState(meta.defaultDisplayName ?? "");
   const [nameSaved, setNameSaved] = useState(false);
@@ -81,11 +88,21 @@ export function SettingsView({
   }, []);
 
   useEffect(() => {
+    setLiveCameraPerm(cameraPerm);
+  }, [cameraPerm]);
+
+  useEffect(() => {
     let alive = true;
-    const refreshPasscode = async () => {
+    const refreshPermissions = async () => {
       if (Platform.OS === "web") {
         if (alive) setPasscodeStatus("unknown");
         return;
+      }
+      try {
+        const cam = await getCameraPerm();
+        if (alive) setLiveCameraPerm(cam);
+      } catch {
+        // Ignore
       }
       try {
         const LocalAuth = await import("expo-local-authentication");
@@ -96,15 +113,15 @@ export function SettingsView({
         if (alive) setPasscodeStatus("unknown");
       }
     };
-    void refreshPasscode();
+    void refreshPermissions();
     const sub = AppState.addEventListener("change", (next) => {
-      if (next === "active") void refreshPasscode();
+      if (next === "active") void refreshPermissions();
     });
     return () => {
       alive = false;
       sub.remove();
     };
-  }, []);
+  }, [getCameraPerm]);
 
   const appearances: Array<{ key: AppearanceSetting; label: string }> = [
     { key: "system", label: "System" },
@@ -128,6 +145,12 @@ export function SettingsView({
 
   const handleErase = async () => {
     if (eraseWord.trim().toUpperCase() !== "ERASE") return;
+    setEraseAuthMsg(null);
+    const auth = await requireDeviceAuth("Confirm it’s you to erase all Family OTP data", mockAuthResult);
+    if (auth !== "authenticated" && auth !== "no-passcode") {
+      setEraseAuthMsg("Unlock canceled — nothing was erased.");
+      return;
+    }
     await wipeEverything();
     setEraseOpen(false);
     onWiped();
@@ -178,10 +201,10 @@ export function SettingsView({
         {nameErr ? <Banner kind="warn" body={nameErr} /> : null}
       </Card>
 
-      <SectionLabel>Usual passcode for new people</SectionLabel>
+      <SectionLabel>Default format for new people</SectionLabel>
       <Card>
         <Text style={{ fontSize: 14, color: t.inkMuted }}>
-          Applied automatically when you add someone new. Doesn’t change anyone already on your list.
+          Starting format and refresh rate when you add someone new. Every contact still gets their own unique code.
         </Text>
         <Text style={{ fontSize: 15, fontWeight: "700", color: t.ink }}>Refresh rate</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -240,11 +263,11 @@ export function SettingsView({
         ))}
       </View>
 
-      <SectionLabel>Child mode & accessibility</SectionLabel>
+      <SectionLabel>Limited access &amp; accessibility</SectionLabel>
       <Card>
         <SwitchRow
-          label="Child mode"
-          subtitle={hasParentPin ? "Photos & shapes, locked behind parent PIN" : "Sets a parent PIN first"}
+          label="Limited access mode"
+          subtitle={hasParentPin ? "Simple photo layout, locked behind a 4-digit Settings PIN" : "Sets a 4-digit Settings PIN first"}
           value={meta.childMode}
           onChange={(next) => {
             if (next) onEnableChildMode();
@@ -253,21 +276,21 @@ export function SettingsView({
         />
         {hasParentPin ? (
           <ActionButton
-            label="Change parent PIN"
+            label="Change Settings PIN"
             icon="lock"
             variant="secondary"
             onPress={onChangeParentPin}
           />
         ) : null}
         <SwitchRow
-          label="Hide all contact codes & type what they say"
+          label="Hidden mode (all contacts)"
           subtitle="Off by default. Turn on to hide every contact’s code until you type what they read out."
           value={Boolean(meta.defaultBlindCheck)}
           onChange={(next) => void setGlobalPrefs({ defaultBlindCheck: next })}
         />
         <SwitchRow
-          label="Child mode: hide code & tap what they say"
-          subtitle="On by default in Child Mode so a caller can’t trick a child into agreeing. For regular contacts, codes show directly unless turned on per contact."
+          label="Limited access mode: Hidden mode"
+          subtitle="On by default in Limited access mode so a caller can’t fish for the code. Regular contacts show directly unless Hidden mode is turned on."
           value={meta.childModeBlindCheck !== false}
           onChange={(next) => void setGlobalPrefs({ childModeBlindCheck: next })}
         />
@@ -320,7 +343,7 @@ export function SettingsView({
         />
         <SwitchRow
           label="Block screenshots on QR & backup"
-          subtitle="On by default (Android FLAG_SECURE)"
+          subtitle="On by default (blocks screenshots, AirPlay, and screen share on iOS and Android)"
           value={meta.blockScreenshots !== false}
           onChange={(next) => void setGlobalPrefs({ blockScreenshots: next })}
         />
@@ -341,13 +364,13 @@ export function SettingsView({
         <StatusLine
           label="Camera permission"
           value={
-            cameraPerm?.granted
+            liveCameraPerm?.granted
               ? "Allowed"
-              : cameraPerm?.canAskAgain === false
+              : liveCameraPerm?.canAskAgain === false
                 ? "Turned off — enable in Phone Settings"
                 : "Asked when scanning"
           }
-          good={Boolean(cameraPerm?.granted)}
+          good={Boolean(liveCameraPerm?.granted)}
         />
         <ActionButton
           label="Open phone Settings"
@@ -360,6 +383,15 @@ export function SettingsView({
 
       <SectionLabel>Tools & help</SectionLabel>
       <View style={{ marginHorizontal: -18 }}>
+        {onHowItWorks ? (
+          <ListRow
+            leading={<AppIcon name="question" size={22} color={t.ink} />}
+            title="How it works"
+            subtitle="Quick 5-step guide to Family OTP"
+            trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+            onPress={onHowItWorks}
+          />
+        ) : null}
         <ListRow
           leading={<AppIcon name="phone" size={22} color={t.ink} />}
           title="Move to a new phone"
@@ -417,6 +449,7 @@ export function SettingsView({
           danger
           onPress={() => {
             setEraseWord("");
+            setEraseAuthMsg(null);
             setEraseOpen(true);
           }}
         />
@@ -444,6 +477,7 @@ export function SettingsView({
             color: t.ink
           }}
         />
+        {eraseAuthMsg ? <Banner kind="warn" body={eraseAuthMsg} /> : null}
         <ActionButton
           label="Erase all data"
           variant="danger"
@@ -545,18 +579,18 @@ export function SetParentPinView({
 
   return (
     <ScreenShell
-      title={enableChildModeAfter ? "Set a grown-up PIN" : "Change grown-up PIN"}
+      title={enableChildModeAfter ? "Set a Settings PIN" : "Change Settings PIN"}
       onBack={onBack}
       footer={
         <ActionButton
-          label={enableChildModeAfter ? "Turn on Child mode" : "Save new PIN"}
+          label={enableChildModeAfter ? "Turn on Limited access mode" : "Save new PIN"}
           variant="primary"
           onPress={() => void save()}
         />
       }
     >
       <Text style={{ fontSize: 16, lineHeight: 23, color: t.inkMuted }}>
-        This 4-digit PIN keeps kids from leaving Child mode or changing settings.
+        This 4-digit PIN keeps Settings locked while Limited access mode is turned on.
       </Text>
       <TextInput
         value={pin}
@@ -604,9 +638,11 @@ export function SetParentPinView({
 }
 
 export function ParentPinGateView({
+  mockAuthResult,
   onUnlocked,
   onBack
 }: {
+  mockAuthResult?: DeviceAuthResult;
   onUnlocked: () => void;
   onBack: () => void;
 }) {
@@ -636,14 +672,41 @@ export function ParentPinGateView({
     }
   };
 
+  const unlockWithDevice = async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setError(null);
+    try {
+      const res = await requireDeviceAuth("Unlock Family OTP Settings", mockAuthResult);
+      if (res === "authenticated") onUnlocked();
+      else if (res === "no-passcode") {
+        setError("No phone passcode is set. Set one in your phone’s Settings to use unlock recovery.");
+      } else {
+        setError("Unlock canceled.");
+      }
+    } finally {
+      busyRef.current = false;
+    }
+  };
+
   return (
     <ScreenShell
-      title="For grown-ups"
+      title="Unlock Settings"
       onBack={onBack}
-      footer={<ActionButton label="Unlock" variant="primary" onPress={() => void check()} />}
+      footer={
+        <>
+          <ActionButton label="Unlock" variant="primary" onPress={() => void check()} />
+          <ActionButton
+            label="Forgot PIN? Unlock with Face ID / passcode"
+            icon="lock"
+            variant="secondary"
+            onPress={() => void unlockWithDevice()}
+          />
+        </>
+      }
     >
       <Text style={{ fontSize: 16, color: t.inkMuted }}>
-        Enter your 4-digit PIN to continue.
+        Enter your 4-digit Settings PIN to continue.
       </Text>
       <TextInput
         value={pin}
@@ -785,7 +848,8 @@ export function PrivacyInfoView({ onBack }: { onBack: () => void }) {
         <Text style={{ fontSize: 15, lineHeight: 23, color: t.inkMuted }}>
           • Zero accounts, zero servers, zero cloud sync.{"\n"}
           • Zero analytics, zero ads, zero tracking SDKs.{"\n"}
-          • Zero QR codes or text sentences ever contain your secret key.{"\n"}
+          • 1-on-1 pairing QR codes and 4 sentences never contain your secret key (two-way X25519).{"\n"}
+          • Optional shared group invites carry a 10-minute time-masked group secret for convenience — rotate a group code if an invite leaks.{"\n"}
           • Android release builds strip the INTERNET permission entirely.{"\n"}
           • Contact photos are picked one at a time — Family OTP never reads your address book.{"\n"}
           • Local metadata and photos are excluded from iCloud and Android backups.

@@ -506,7 +506,11 @@ export class ExpoVaultAdapter implements VaultAdapter {
       ["meta"]
     );
     if (!row) return structuredClone(EMPTY_METADATA);
-    return JSON.parse(row.value) as StoredMetadata;
+    try {
+      return JSON.parse(row.value) as StoredMetadata;
+    } catch {
+      throw new Error("Saved Family OTP data looks damaged and could not be read.");
+    }
   }
 
   async saveMetadata(meta: StoredMetadata): Promise<void> {

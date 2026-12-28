@@ -29,7 +29,8 @@ const PATHS = {
   refresh: "M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6",
   close: "M6 6l12 12M18 6 6 18",
   question: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 4M12 17h.01",
-  rewind: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"
+  rewind: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
+  more: "M5 12a1.25 1.25 0 1 0 0 .01M12 12a1.25 1.25 0 1 0 0 .01M19 12a1.25 1.25 0 1 0 0 .01"
 } as const;
 
 export type AppIconName = keyof typeof PATHS;

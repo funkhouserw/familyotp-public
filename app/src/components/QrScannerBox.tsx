@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { Linking, View, Text } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { AppState, Linking, Pressable, View, Text } from "react-native";
 import { CameraView, scanFromURLAsync, useCameraPermissions } from "expo-camera";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { isAllowedForPhotoImport } from "../core/pairing";
@@ -28,7 +28,18 @@ export function QrScannerBox({
   const t = useAppTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [torchOn, setTorchOn] = useState(false);
+  const [mountError, setMountError] = useState(false);
+  const [appActive, setAppActive] = useState(true);
   const lastScanRef = useRef<{ value: string; atMs: number } | null>(null);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => {
+      setAppActive(next === "active");
+      if (next !== "active") setTorchOn(false);
+    });
+    return () => sub.remove();
+  }, []);
 
   const handleBarcodeScanned = ({ data }: { data: string }) => {
     if (paused) return;
@@ -59,7 +70,9 @@ export function QrScannerBox({
       }
       onScan(data);
     } catch {
-      setPhotoError("That picture would not open. Try another one.");
+      setPhotoError(
+        "Could not read a QR code from that picture on this phone. Scan with the camera or paste the 4 sentences instead."
+      );
     }
   };
 
@@ -89,26 +102,51 @@ export function QrScannerBox({
           borderColor: t.isHighContrast ? t.borderStrong : t.controlBorder
         }}
       >
-        {granted && !paused ? (
+        {granted && !paused && appActive && !mountError ? (
           <>
             <CameraView
               facing="back"
+              enableTorch={torchOn}
               barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
               onBarcodeScanned={handleBarcodeScanned}
+              onMountError={() => setMountError(true)}
               style={{ width: "100%", height: "100%" }}
             />
             <QrFinder color="#FFFFFF" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={torchOn ? "Turn off flashlight" : "Turn on flashlight"}
+              onPress={() => setTorchOn((v) => !v)}
+              style={{
+                position: "absolute",
+                right: 12,
+                bottom: 12,
+                minHeight: 44,
+                minWidth: 44,
+                paddingHorizontal: 14,
+                borderRadius: 999,
+                backgroundColor: torchOn ? "#FFFFFF" : "rgba(0,0,0,0.65)",
+                justifyContent: "center",
+                alignItems: "center"
+              }}
+            >
+              <Text style={{ fontSize: 13, fontWeight: "700", color: torchOn ? "#121915" : "#FFFFFF" }}>
+                {torchOn ? "Light on" : "Light"}
+              </Text>
+            </Pressable>
           </>
         ) : (
           <View style={{ flex: 1, justifyContent: "center", paddingHorizontal: 22, gap: 16 }}>
             <Text style={{ fontSize: 18, fontWeight: "700", color: "#F4F4F6", textAlign: "center" }}>
-              {paused
-                ? "Camera paused"
-                : blocked
-                  ? "Camera access is turned off for Family OTP."
-                  : helperText ?? "Scan a Family OTP QR code using your camera."}
+              {mountError
+                ? "Camera is busy (e.g. in a video call) or unavailable. Use Open QR photo or Paste 4 sentences."
+                : paused || !appActive
+                  ? "Camera paused"
+                  : blocked
+                    ? "Camera access is turned off for Family OTP."
+                    : helperText ?? "Scan a Family OTP QR code using your camera."}
             </Text>
-            {paused ? null : blocked ? (
+            {mountError || paused || !appActive ? null : blocked ? (
               <ActionButton
                 label="Open phone Settings"
                 icon="settings"
