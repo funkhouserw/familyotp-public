@@ -29,4 +29,4 @@ The **Family OTP** name, app icon, and `familyotp.com` domain are reserved and a
 
 ## License
 
-All rights reserved (public repository for code auditing; open-source license TBD).
+Copyright (c) 2026 Corporate Shill LLC. Licensed under the GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [LICENSE](LICENSE) for full terms.
