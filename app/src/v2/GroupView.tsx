@@ -302,6 +302,14 @@ export function GroupDetailView({
             variant="secondary"
             onPress={() => void handleCopyGroupCodeWithTime()}
           />
+          {onCheckOlderCode ? (
+            <ActionButton
+              label="Check an older code"
+              icon="text"
+              variant="secondary"
+              onPress={onCheckOlderCode}
+            />
+          ) : null}
         </Card>
       ) : null}
 
@@ -499,18 +507,6 @@ export function GroupDetailView({
                   openAfterMenu(() => void openFreshInvite());
                 }}
               />
-              {onCheckOlderCode ? (
-                <ListRow
-                  leading={<AppIcon name="text" size={22} color={t.ink} />}
-                  title="Check an older group code"
-                  subtitle="Verify a code from an earlier email or text"
-                  trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
-                  onPress={() => {
-                    setMenuOpen(false);
-                    onCheckOlderCode();
-                  }}
-                />
-              ) : null}
               <ListRow
                 leading={<AppIcon name="refresh" size={22} color={t.ink} />}
                 title="Change format or rotate code"

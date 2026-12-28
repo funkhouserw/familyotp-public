@@ -14,17 +14,15 @@ import { findStamps } from "../app/views/messages/findStamps";
 import { readTime, ZONES } from "../app/views/messages/typedStamp";
 import { useAppTheme } from "../design/theme";
 import { useFamilyOtp } from "../state/store";
+import type { PersonRecord } from "../storage/vault";
+import { Avatar, GroupAvatar } from "../ui/avatars";
 import {
   ActionButton,
   Banner,
   Card,
-  Chip,
   formatPasscodeLine,
-  ListRow,
   ScreenShell,
-  SectionLabel,
-  SegmentedTabs,
-  SheetModal
+  SegmentedTabs
 } from "../ui/controls";
 
 function localDateStr(unixSec: number): string {
@@ -91,43 +89,68 @@ export function MessagesView({
   onBack: () => void;
 }) {
   const t = useAppTheme();
-  const { people, groups, meta, nowSec, getPersonSecret, getGroupSecret } = useFamilyOtp();
+  const { people, groups, nowSec, getPersonSecret, getGroupSecret } = useFamilyOtp();
 
-  const choices = useMemo<TargetChoice[]>(() => {
-    const out: TargetChoice[] = [];
-    for (const p of people) {
-      if (p.status !== "active") continue;
-      out.push({
+  const selected = useMemo<TargetChoice | null>(() => {
+    if (initialGroupId) {
+      const g = groups.find((x) => x.id === initialGroupId && x.sharedCodeEnabled && x.sharedPresetId && x.sharedPeriodSeconds);
+      if (g) {
+        return {
+          kind: "group",
+          id: g.id,
+          name: g.name,
+          presetId: g.sharedPresetId as LivePresetId,
+          periodSeconds: g.sharedPeriodSeconds as RefreshPeriod
+        };
+      }
+      return null;
+    }
+    if (initialPersonId) {
+      const p = people.find((x) => x.id === initialPersonId && x.status === "active");
+      if (p) {
+        return {
+          kind: "person",
+          id: p.id,
+          name: p.name,
+          presetId: p.theirPresetId as LivePresetId,
+          periodSeconds: p.theirPeriodSeconds as RefreshPeriod
+        };
+      }
+      return null;
+    }
+    const firstPerson = people.find((x) => x.status === "active");
+    if (firstPerson) {
+      return {
         kind: "person",
-        id: p.id,
-        name: p.name,
-        presetId: p.theirPresetId as LivePresetId,
-        periodSeconds: p.theirPeriodSeconds as RefreshPeriod
-      });
+        id: firstPerson.id,
+        name: firstPerson.name,
+        presetId: firstPerson.theirPresetId as LivePresetId,
+        periodSeconds: firstPerson.theirPeriodSeconds as RefreshPeriod
+      };
     }
-    for (const g of groups) {
-      if (!g.sharedCodeEnabled || !g.sharedPresetId || !g.sharedPeriodSeconds) continue;
-      out.push({
+    const firstGroup = groups.find((x) => x.sharedCodeEnabled && x.sharedPresetId && x.sharedPeriodSeconds);
+    if (firstGroup) {
+      return {
         kind: "group",
-        id: g.id,
-        name: g.name,
-        presetId: g.sharedPresetId as LivePresetId,
-        periodSeconds: g.sharedPeriodSeconds as RefreshPeriod
-      });
+        id: firstGroup.id,
+        name: firstGroup.name,
+        presetId: firstGroup.sharedPresetId as LivePresetId,
+        periodSeconds: firstGroup.sharedPeriodSeconds as RefreshPeriod
+      };
     }
-    return out;
-  }, [people, groups]);
+    return null;
+  }, [initialGroupId, initialPersonId, people, groups]);
 
-  const defaultKey = initialGroupId
-    ? `group:${initialGroupId}`
-    : initialPersonId
-      ? `person:${initialPersonId}`
-      : choices[0]
-        ? `${choices[0].kind}:${choices[0].id}`
-        : "";
-
-  const [selectedKey, setSelectedKey] = useState(defaultKey);
-  const selected = choices.find((c) => `${c.kind}:${c.id}` === selectedKey) ?? choices[0] ?? null;
+  const selectedPerson = selected?.kind === "person" ? people.find((p) => p.id === selected.id) : undefined;
+  const selectedGroupMembers = useMemo(() => {
+    if (selected?.kind !== "group") return [];
+    const g = groups.find((x) => x.id === selected.id);
+    if (!g) return [];
+    return g.memberIds
+      .map((id) => people.find((p) => p.id === id))
+      .filter((p): p is PersonRecord => Boolean(p))
+      .map((p) => ({ name: p.name, photoUri: p.photoUri }));
+  }, [selected, groups, people]);
 
   const [checkTab, setCheckTab] = useState<"paste" | "manual">("paste");
   const [pasteInput, setPasteInput] = useState("");
@@ -135,8 +158,6 @@ export function MessagesView({
   const [manualTime, setManualTime] = useState("");
   const [manualOffset, setManualOffset] = useState(() => localOffsetStr(nowSec));
   const [manualCode, setManualCode] = useState("");
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerQuery, setPickerQuery] = useState("");
   const [result, setResult] = useState<{
     kind: "match" | "warn" | "stop";
     title: string;
@@ -406,57 +427,33 @@ export function MessagesView({
 
   return (
     <ScreenShell title="Check an older code" onBack={onBack}>
-      <Banner
-        kind="info"
-        body="Checks the exact same code shown on your contact or group page at an earlier date and time (±1 window grace for delivery delays like 7:56 → 7:58). If it’s about money, call back first."
-      />
-
-      {choices.length === 0 ? (
+      {!selected ? (
         <Card>
           <Text style={{ fontSize: 16, color: t.inkMuted }}>
-            Add someone or turn on a shared group code first.
+            Open a contact or a group with a shared code first, then tap “Check an older code”.
           </Text>
         </Card>
       ) : (
         <>
-          <SectionLabel>Who or which group?</SectionLabel>
-          {choices.length > 6 ? (
-            <ActionButton
-              label={
-                selected
-                  ? `${selected.name}${selected.kind === "group" ? " (Group)" : ""}`
-                  : "Pick a person or group"
-              }
-              icon={selected?.kind === "group" ? "group" : "person"}
-              variant="secondary"
-              onPress={() => {
-                setPickerQuery("");
-                setPickerOpen(true);
-              }}
-            />
-          ) : (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {choices.map((c) => {
-                const key = `${c.kind}:${c.id}`;
-                return (
-                  <Chip
-                    key={key}
-                    label={c.kind === "group" ? `${c.name} (Group)` : c.name}
-                    selected={selectedKey === key}
-                    onPress={() => {
-                      setSelectedKey(key);
-                      setResult(null);
-                    }}
-                  />
-                );
-              })}
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14 }}>
+            {selected.kind === "group" ? (
+              <GroupAvatar members={selectedGroupMembers} size={42} />
+            ) : (
+              <Avatar name={selected.name} photoUri={selectedPerson?.photoUri} size={48} />
+            )}
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text numberOfLines={2} style={{ fontSize: 18, fontWeight: "800", color: t.ink }}>
+                Checking {selected.name}’s {selected.kind === "group" ? "group code" : "code"}
+              </Text>
+              <Text style={{ fontSize: 14, color: t.inkMuted }}>
+                {formatPasscodeLine(selected.presetId, selected.periodSeconds)}
+              </Text>
             </View>
-          )}
-          {selected ? (
-            <Text style={{ fontSize: 13, color: t.inkMuted }}>
-              Uses {formatPasscodeLine(selected.presetId, selected.periodSeconds)}.
-            </Text>
-          ) : null}
+          </Card>
+
+          <Text style={{ fontSize: 14, lineHeight: 20, color: t.inkMuted }}>
+            Allows ±1 time window for delivery delays. If it’s about money, call back first.
+          </Text>
 
           <View style={{ minHeight: 54 }}>
             <SegmentedTabs
@@ -630,50 +627,8 @@ export function MessagesView({
       )}
 
       <Text style={{ fontSize: 13, lineHeight: 19, color: t.inkSubtle, paddingTop: 4 }}>
-        Need to add your code to an email or text you’re sending? Open your passcode (or a shared group code) and tap “Copy with time”.
+        Need to add your code to an email or text you’re sending? Open My codes (or a shared group code) and tap “Copy with time”.
       </Text>
-
-      <SheetModal
-        visible={pickerOpen}
-        onClose={() => setPickerOpen(false)}
-        title="Who or which group?"
-        reduceMotion={meta.reduceMotion}
-      >
-        <TextInput
-          value={pickerQuery}
-          onChangeText={setPickerQuery}
-          placeholder="Search people or groups"
-          placeholderTextColor={t.inkSubtle}
-          accessibilityLabel="Search people or groups"
-          style={{
-            minHeight: 48,
-            borderRadius: 16,
-            backgroundColor: t.bg,
-            borderWidth: t.isHighContrast ? 2 : 1,
-            borderColor: t.isHighContrast ? t.borderStrong : t.controlBorder,
-            paddingHorizontal: 14,
-            fontSize: 16,
-            color: t.ink
-          }}
-        />
-        {choices
-          .filter((c) => !pickerQuery.trim() || c.name.toLowerCase().includes(pickerQuery.trim().toLowerCase()))
-          .map((c) => {
-            const key = `${c.kind}:${c.id}`;
-            return (
-              <ListRow
-                key={key}
-                title={c.name}
-                subtitle={c.kind === "group" ? "Shared group code" : formatPasscodeLine(c.presetId, c.periodSeconds)}
-                onPress={() => {
-                  setSelectedKey(key);
-                  setResult(null);
-                  setPickerOpen(false);
-                }}
-              />
-            );
-          })}
-      </SheetModal>
     </ScreenShell>
   );
 }

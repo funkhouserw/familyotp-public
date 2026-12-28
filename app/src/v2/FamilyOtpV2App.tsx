@@ -196,6 +196,10 @@ function Router({
         route.name === "backup"
       ) {
         setRoute({ name: "person", personId: route.personId });
+      } else if (route.name === "messages") {
+        if (route.personId) setRoute({ name: "person", personId: route.personId });
+        else if (route.groupId) setRoute({ name: "group", groupId: route.groupId });
+        else setRoute(meta.childMode ? { name: "child" } : { name: "home" });
       } else if (route.name === "my-code") {
         setRoute(route.back ?? { name: "my-codes" });
       } else if (route.name === "clock") {
@@ -280,7 +284,6 @@ function Router({
       onAddSomeone={() => setRoute({ name: "add", initialTab: "mine" })}
       onNewGroup={() => setRoute({ name: "new-group" })}
       onJoinGroup={() => setRoute({ name: "join-group" })}
-      onCheckText={() => setRoute({ name: "messages" })}
       onOpenSettings={() => setRoute({ name: "settings" })}
     />
   );
@@ -547,7 +550,11 @@ function Router({
         <MessagesView
           initialPersonId={route.personId}
           initialGroupId={route.groupId}
-          onBack={goHome}
+          onBack={() => {
+            if (route.personId) setRoute({ name: "person", personId: route.personId });
+            else if (route.groupId) setRoute({ name: "group", groupId: route.groupId });
+            else goHome();
+          }}
         />
       );
     case "backup": {

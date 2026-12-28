@@ -25,7 +25,6 @@ export function HomeView({
   onAddSomeone,
   onNewGroup,
   onJoinGroup,
-  onCheckText,
   onOpenSettings
 }: {
   showAllCodes?: boolean;
@@ -37,7 +36,6 @@ export function HomeView({
   onAddSomeone: () => void;
   onNewGroup: () => void;
   onJoinGroup?: () => void;
-  onCheckText: () => void;
   onOpenSettings: () => void;
 }) {
   const t = useAppTheme();
@@ -623,15 +621,6 @@ export function HomeView({
             }}
           />
         ) : null}
-        <ListRow
-          leading={<AppIcon name="text" size={24} color={t.ink} />}
-          title="Check an older code"
-          subtitle="Verify a code from an earlier email or text"
-          onPress={() => {
-            setAddSheetOpen(false);
-            onCheckText();
-          }}
-        />
       </SheetModal>
     </SafeAreaView>
   );

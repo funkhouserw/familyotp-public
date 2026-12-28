@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Pressable, Switch, Text, TextInput, View } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Platform, Pressable, Switch, Text, TextInput, View } from "react-native";
 import { useAppTheme } from "../design/theme";
 import { useFamilyOtp } from "../state/store";
 import { pickSingleContactPhoto } from "../storage/photos";
@@ -27,7 +27,6 @@ export function PersonView({
   onBack,
   onCheck,
   onProveItsMe,
-  onChangePasscode,
   onStampText,
   onBackup,
   onLostPhone,
@@ -39,7 +38,7 @@ export function PersonView({
   onBack: () => void;
   onCheck: () => void;
   onProveItsMe: () => void;
-  onChangePasscode: () => void;
+  onChangePasscode?: () => void;
   onStampText: () => void;
   onBackup: () => void;
   onLostPhone: () => void;
@@ -54,12 +53,28 @@ export function PersonView({
   const addedRecency = formatAddedRecency(person.pairedAtSec, nowSec);
   const theirLiveCode = person.status === "active" && !blindCheck ? getPersonLiveCode(person.id, "them") : null;
   const theirSecondsLeft = getSecondsRemaining(nowSec, person.theirPeriodSeconds as RefreshPeriod);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const [confirmReswap, setConfirmReswap] = useState(false);
   const [draftName, setDraftName] = useState(person.name);
   const [msg, setMsg] = useState<string | null>(null);
+  const menuTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (menuTimerRef.current) clearTimeout(menuTimerRef.current);
+    };
+  }, []);
+
+  const openAfterMenu = (fn: () => void) => {
+    if (menuTimerRef.current) clearTimeout(menuTimerRef.current);
+    if (Platform.OS === "ios") {
+      menuTimerRef.current = setTimeout(fn, 260);
+    } else {
+      fn();
+    }
+  };
 
   const memberGroups = useMemo(
     () => groups.filter((g) => g.memberIds.includes(person.id)),
@@ -127,12 +142,9 @@ export function PersonView({
             onPress={() => void togglePin()}
           />
           <IconButton
-            icon="edit"
-            label={`Edit ${person.name}`}
-            onPress={() => {
-              setDraftName(person.name);
-              setEditOpen(true);
-            }}
+            icon="more"
+            label={`Options for ${person.name}`}
+            onPress={() => setMenuOpen(true)}
           />
         </View>
       }
@@ -151,9 +163,11 @@ export function PersonView({
         >
           {person.name}
         </Text>
-        <Text style={{ fontSize: 14, color: t.inkMuted }}>
-          Tap photo to pick one from this phone
-        </Text>
+        {!person.photoUri ? (
+          <Text style={{ fontSize: 14, color: t.inkMuted }}>
+            Tap to add a photo
+          </Text>
+        ) : null}
       </View>
 
       {msg ? <Banner kind="warn" body={msg} /> : null}
@@ -180,11 +194,11 @@ export function PersonView({
             showLabels={meta.alwaysShowSpokenLabels !== false}
             extraLarge={meta.extraLargeCodes}
           />
-          <Text style={{ fontSize: 14, color: t.inkMuted, textAlign: "center" }}>
-            Ask {person.name} to read their code first and match it above.
+          <Text style={{ fontSize: 13, color: t.inkMuted, textAlign: "center" }}>
+            {formatPasscodeLine(person.theirPresetId as LivePresetId, person.theirPeriodSeconds as RefreshPeriod)}
           </Text>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textAlign: "center" }}>
-            If it’s about money, call back first.
+          <Text style={{ fontSize: 14, color: t.inkMuted, textAlign: "center" }}>
+            Ask {person.name} to read their code first. If it’s about money, call back first.
           </Text>
         </Card>
       ) : (
@@ -203,36 +217,25 @@ export function PersonView({
         variant="secondary"
         onPress={onProveItsMe}
       />
+      <ActionButton
+        label="Check an older code"
+        subtitle="Verify a code from an earlier email or text"
+        icon="text"
+        variant="secondary"
+        onPress={onStampText}
+      />
 
-      <SectionLabel>Passcode details</SectionLabel>
-      <Card>
-        <View style={{ gap: 4 }}>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textTransform: "uppercase" }}>
-            Their code
-          </Text>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: t.ink }}>
-            {formatPasscodeLine(person.theirPresetId as LivePresetId, person.theirPeriodSeconds as RefreshPeriod)}
-          </Text>
-        </View>
-        <View style={{ height: 1, backgroundColor: t.border }} />
-        <View style={{ gap: 4 }}>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, textTransform: "uppercase" }}>
-            My code for {person.name}
-          </Text>
-          <Text style={{ fontSize: 16, fontWeight: "600", color: t.ink }}>
-            {formatPasscodeLine(person.myPresetId as LivePresetId, person.myPeriodSeconds as RefreshPeriod)}
-          </Text>
-        </View>
-        <View style={{ height: 1, backgroundColor: t.border }} />
+      {/* Contact options menu (•••) */}
+      <SheetModal visible={menuOpen} onClose={() => setMenuOpen(false)} title={person.name} reduceMotion={meta.reduceMotion}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 16, fontWeight: "700", color: t.ink }}>
               Hidden mode (type what they say)
             </Text>
-            <Text style={{ fontSize: 14, color: t.inkMuted }}>
+            <Text style={{ fontSize: 13, color: t.inkMuted }}>
               {globalBlind
                 ? "Turned on for all contacts in Settings."
-                : `Off by default. Turn on for ${person.name} to hide their code until you type what they read out.`}
+                : `Hide ${person.name}’s code until you type what they read out.`}
             </Text>
           </View>
           <Switch
@@ -244,51 +247,61 @@ export function PersonView({
             accessibilityLabel={`Hidden mode for ${person.name}`}
           />
         </View>
-        <ActionButton
-          label="Change format or refresh rate"
-          icon="refresh"
-          variant="secondary"
-          onPress={() => setConfirmReswap(true)}
-        />
-      </Card>
-
-      <View style={{ marginHorizontal: -18 }}>
-        <ListRow
-          leading={<AppIcon name="group" size={22} color={t.ink} />}
-          title={memberGroups.length ? memberGroups.map((g) => g.name).join(", ") : "Not in a group"}
-          subtitle="Groups (only you see these)"
-          trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
-          onPress={() => setGroupsOpen(true)}
-        />
-        <ListRow
-          leading={<AppIcon name="text" size={22} color={t.ink} />}
-          title="Check an older code"
-          subtitle="Verify a code from an earlier email or text"
-          trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
-          onPress={onStampText}
-        />
-        <ListRow
-          leading={<AppIcon name="shield" size={22} color={t.ink} />}
-          title="Phone dead? Backup phrases"
-          subtitle="One-time emergency phrases for calls"
-          trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
-          onPress={onBackup}
-        />
-        <ListRow
-          leading={<AppIcon name="phone" size={22} color={t.danger} />}
-          title={`${person.name} lost their phone`}
-          subtitle="Block old codes right away"
-          danger
-          trailing={<AppIcon name="next" size={18} color={t.danger} />}
-          onPress={onLostPhone}
-        />
-        <ListRow
-          leading={<AppIcon name="trash" size={22} color={t.danger} />}
-          title={`Remove ${person.name}`}
-          danger
-          onPress={() => setConfirmRemove(true)}
-        />
-      </View>
+        <View style={{ marginHorizontal: -18 }}>
+          <ListRow
+            leading={<AppIcon name="edit" size={22} color={t.ink} />}
+            title="Edit name & photo"
+            trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+            onPress={() => {
+              setMenuOpen(false);
+              openAfterMenu(() => {
+                setDraftName(person.name);
+                setEditOpen(true);
+              });
+            }}
+          />
+          <ListRow
+            leading={<AppIcon name="group" size={22} color={t.ink} />}
+            title="Groups"
+            subtitle={memberGroups.length ? memberGroups.map((g) => g.name).join(", ") : "Not in a group"}
+            trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+            onPress={() => {
+              setMenuOpen(false);
+              openAfterMenu(() => setGroupsOpen(true));
+            }}
+          />
+          <ListRow
+            leading={<AppIcon name="shield" size={22} color={t.ink} />}
+            title="Phone dead? Backup phrases"
+            subtitle="One-time emergency phrases for calls"
+            trailing={<AppIcon name="next" size={18} color={t.inkSubtle} />}
+            onPress={() => {
+              setMenuOpen(false);
+              onBackup();
+            }}
+          />
+          <ListRow
+            leading={<AppIcon name="phone" size={22} color={t.danger} />}
+            title={`${person.name} lost their phone`}
+            subtitle="Block old codes right away"
+            danger
+            trailing={<AppIcon name="next" size={18} color={t.danger} />}
+            onPress={() => {
+              setMenuOpen(false);
+              onLostPhone();
+            }}
+          />
+          <ListRow
+            leading={<AppIcon name="trash" size={22} color={t.danger} />}
+            title={`Remove ${person.name}`}
+            danger
+            onPress={() => {
+              setMenuOpen(false);
+              openAfterMenu(() => setConfirmRemove(true));
+            }}
+          />
+        </View>
+      </SheetModal>
 
       {/* Edit name & photo modal */}
       <SheetModal visible={editOpen} onClose={() => setEditOpen(false)} title={`Edit ${person.name}`} reduceMotion={meta.reduceMotion}>
@@ -349,28 +362,10 @@ export function PersonView({
         )}
       </SheetModal>
 
-      {/* Confirm re-swap / key change modal (H6: C18 anti-takeover gate) */}
-      <SheetModal visible={confirmReswap} onClose={() => setConfirmReswap(false)} title={`Are you sure it’s ${person.name}?`} reduceMotion={meta.reduceMotion}>
-        <Banner
-          kind="warn"
-          title="Never replace a code during an incoming call"
-          body={`Changing format or refresh rate swaps a brand-new secret with ${person.name}. Only do this in person or after you hang up and call ${person.name} yourself on a number you already know.`}
-        />
-        <ActionButton
-          label={`Yes — swap new codes with ${person.name}`}
-          variant="primary"
-          onPress={() => {
-            setConfirmReswap(false);
-            onChangePasscode();
-          }}
-        />
-        <ActionButton label="Cancel" variant="secondary" onPress={() => setConfirmReswap(false)} />
-      </SheetModal>
-
       {/* Confirm remove modal */}
       <SheetModal visible={confirmRemove} onClose={() => setConfirmRemove(false)} title={`Remove ${person.name}?`} reduceMotion={meta.reduceMotion}>
         <Text style={{ fontSize: 16, lineHeight: 23, color: t.inkMuted }}>
-          This deletes {person.name} and their secret from your phone. You won’t be able to check their calls until you add them again.
+          This deletes {person.name} and their secret from your phone. You’ll need to add them again to check calls or pick a different format.
         </Text>
         <ActionButton label={`Remove ${person.name}`} variant="danger" onPress={() => void handleRemove()} />
         <ActionButton label="Cancel" variant="secondary" onPress={() => setConfirmRemove(false)} />
