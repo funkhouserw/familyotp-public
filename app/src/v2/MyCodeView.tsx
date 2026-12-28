@@ -344,7 +344,7 @@ export function MyCodesListView({
                             {g.name}
                           </Text>
                           <Text numberOfLines={1} style={{ fontSize: 13, color: t.inkMuted, flexShrink: 1 }}>
-                            · Shared group code
+                            · Group
                           </Text>
                           {g.pinned ? <AppIcon name="pin" size={16} color={t.inkSubtle} /> : null}
                         </View>

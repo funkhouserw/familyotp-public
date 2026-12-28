@@ -811,28 +811,32 @@ export function KidSafetyGuideView({ onBack }: { onBack: () => void }) {
 export function TermsView({ onBack }: { onBack: () => void }) {
   const t = useAppTheme();
   return (
-    <ScreenShell title="Terms & disclaimer" onBack={onBack}>
-      <Banner
-        kind="info"
-        title="Draft — pending legal review"
-        body="Plain-language summary of what Family OTP can and cannot guarantee."
-      />
+    <ScreenShell title="Terms of Use" onBack={onBack}>
+      <Text style={{ fontSize: 13, color: t.inkSubtle }}>
+        Effective December 28, 2026
+      </Text>
       <Card>
         <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Not proof of identity or safety</Text>
         <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
-          A matching code only shows that a device holding a shared key produced that code for that time window. It is not proof of someone’s identity, intent, or safety, and Family OTP cannot stop every scam.
+          A matching code only shows that a device holding a shared key produced that code for that time window. It is not proof of someone’s identity, intent, or safety, and Family OTP cannot stop every scam or unauthorized access.
         </Text>
       </Card>
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Known limits</Text>
+        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Known security limits &amp; assumption of risk</Text>
         <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
-          Family OTP cannot stop relayed codes, someone being forced or tricked into reading a code aloud, or someone using an unlocked or stolen phone. Shared group codes are for low-level group convenience only — anyone in the group sees the same code.
+          Family OTP cannot stop relayed codes, coercion, someone being tricked into reading a code aloud, unlocked, stolen, or compromised devices, shared-group leaks, or drifted phone clocks. Always hang up and call back on a number you already saved before sending money, buying gift cards, or sharing passwords or private information.
         </Text>
       </Card>
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Your responsibility &amp; as-is software</Text>
+        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Children, elders &amp; physical safety</Text>
         <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
-          You are responsible for what you decide and do after checking a code (including verifying urgent requests for money or secrets by calling back on a known number). Family OTP is provided “as is,” without warranties, to the fullest extent permitted by law.
+          Family OTP is for phone calls, video chats, and texts only — never use it for school pickups, emergencies, or strangers in person. If you set up Family OTP or Limited access mode for a child or dependent, you confirm you are their parent or legal guardian and are responsible for configuring and supervising its use.
+        </Text>
+      </Card>
+      <Card>
+        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>No warranty &amp; limitation of liability</Text>
+        <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
+          Family OTP is provided “AS IS” and “AS AVAILABLE,” without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement. To the maximum extent permitted by applicable law, the authors, maintainers, and contributors are not liable for any direct, indirect, incidental, special, consequential, or punitive damages, fraud losses, or unauthorized access arising out of your use of or inability to use the app. Licensed under GNU AGPLv3 (AGPL-3.0-only).
         </Text>
       </Card>
     </ScreenShell>

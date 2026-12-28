@@ -23,6 +23,8 @@ export function HomeView({
   onOpenGroup,
   onOpenMyCodes,
   onAddSomeone,
+  onMoveOldPhone,
+  onPractice,
   onNewGroup,
   onJoinGroup,
   onOpenSettings
@@ -34,6 +36,8 @@ export function HomeView({
   onOpenGroup: (group: GroupRecord) => void;
   onOpenMyCodes: () => void;
   onAddSomeone: () => void;
+  onMoveOldPhone?: () => void;
+  onPractice?: () => void;
   onNewGroup: () => void;
   onJoinGroup?: () => void;
   onOpenSettings: () => void;
@@ -525,6 +529,12 @@ export function HomeView({
                   Add the first friend, coworker, or family member you’d want to check on a call.
                 </Text>
                 <ActionButton label="Add someone" icon="plus" variant="primary" onPress={onAddSomeone} />
+                {onMoveOldPhone ? (
+                  <ActionButton label="Move from old phone" icon="phone" variant="secondary" onPress={onMoveOldPhone} />
+                ) : null}
+                {onPractice ? (
+                  <ActionButton label="Try a practice call" variant="ghost" onPress={onPractice} />
+                ) : null}
               </>
             )}
           </View>

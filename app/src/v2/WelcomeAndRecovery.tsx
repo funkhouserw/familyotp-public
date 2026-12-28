@@ -42,32 +42,39 @@ const TOUR_SLIDES: TourSlide[] = [
 
 function IntroTour({
   mode,
-  onAddSomeone,
-  onMoveOldPhone,
+  initialStep = 0,
+  isTermsUpdate = false,
+  onAcceptTerms,
   onPractice,
-  onDismiss,
   onOpenTerms,
+  onOpenPrivacy,
   onBack
 }: {
   mode: "welcome" | "help";
-  onAddSomeone?: () => void;
-  onMoveOldPhone?: () => void;
+  initialStep?: number;
+  isTermsUpdate?: boolean;
+  onAcceptTerms?: () => void;
   onPractice: () => void;
-  onDismiss?: () => void;
   onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   onBack?: () => void;
 }) {
   const t = useAppTheme();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(Math.max(0, Math.min(4, initialStep)));
+  const [riskAgreed, setRiskAgreed] = useState(false);
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const canContinue = riskAgreed && termsAgreed;
   const total = 5;
   const isLast = step === total - 1;
   const slide = isLast
     ? {
         icon: "key" as AppIconName,
-        title: mode === "welcome" ? "Ready to get started?" : "That’s the basics",
+        title: mode === "welcome" ? "Before you start" : "That’s the basics",
         body:
           mode === "welcome"
-            ? "Add your first person, move your codes from an old phone, or try a safe practice call."
+            ? isTermsUpdate
+              ? "We updated our Terms of Use or Privacy Policy. Please review and confirm before continuing."
+              : "Family OTP is a free, offline tool — please review these limits before using it."
             : "You can revisit this guide anytime from Settings, or try a safe practice call to rehearse before a real call."
       }
     : TOUR_SLIDES[step];
@@ -77,11 +84,11 @@ function IntroTour({
       onBack={mode === "help" ? onBack : undefined}
       title={mode === "help" ? "How it works" : undefined}
       headerRight={
-        mode === "welcome" && onDismiss ? (
+        mode === "welcome" && !isLast ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Skip intro and open app"
-            onPress={onDismiss}
+            accessibilityLabel="Skip intro to Terms and Privacy"
+            onPress={() => setStep(total - 1)}
             style={({ pressed }) => ({
               minHeight: 44,
               justifyContent: "center",
@@ -98,20 +105,15 @@ function IntroTour({
         isLast ? (
           mode === "welcome" ? (
             <>
-              <ActionButton label="Add someone" icon="plus" variant="primary" onPress={onAddSomeone ?? (() => undefined)} />
-              <ActionButton label="Move from old phone" icon="phone" variant="secondary" onPress={onMoveOldPhone ?? (() => undefined)} />
-              <ActionButton label="Try a practice call" variant="ghost" onPress={onPractice} />
-              {onOpenTerms ? (
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={onOpenTerms}
-                  style={{ minHeight: 48, justifyContent: "center", paddingVertical: 4, alignItems: "center" }}
-                >
-                  <Text style={{ fontSize: 12, color: t.inkSubtle, textAlign: "center" }}>
-                    By using Family OTP, you agree to the{" "}
-                    <Text style={{ textDecorationLine: "underline", color: t.inkMuted }}>Terms &amp; disclaimer</Text>.
-                  </Text>
-                </Pressable>
+              <ActionButton
+                label="I agree & continue"
+                icon="ok"
+                variant="primary"
+                disabled={!canContinue}
+                onPress={onAcceptTerms ?? (() => undefined)}
+              />
+              {initialStep < total - 1 ? (
+                <ActionButton label="Back" variant="secondary" onPress={() => setStep(step - 1)} />
               ) : null}
             </>
           ) : (
@@ -131,40 +133,42 @@ function IntroTour({
         )
       }
     >
-      <View style={{ flex: 1, justifyContent: "center", gap: 20, paddingVertical: 16 }}>
+      <View style={{ flex: 1, justifyContent: "center", gap: 18, paddingVertical: 12 }}>
         {/* Progress indicator */}
-        <View
-          accessible
-          accessibilityLabel={`Step ${step + 1} of ${total}`}
-          style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            {Array.from({ length: total }).map((_, idx) => {
-              const active = idx === step;
-              return (
-                <View
-                  key={idx}
-                  style={{
-                    width: active ? 24 : 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: active ? t.ink : t.borderStrong
-                  }}
-                />
-              );
-            })}
+        {!(mode === "welcome" && initialStep >= total - 1) ? (
+          <View
+            accessible
+            accessibilityLabel={`Step ${step + 1} of ${total}`}
+            style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              {Array.from({ length: total }).map((_, idx) => {
+                const active = idx === step;
+                return (
+                  <View
+                    key={idx}
+                    style={{
+                      width: active ? 24 : 8,
+                      height: 8,
+                      borderRadius: 4,
+                      backgroundColor: active ? t.ink : t.borderStrong
+                    }}
+                  />
+                );
+              })}
+            </View>
+            <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, fontVariant: ["tabular-nums"] }}>
+              {step + 1} / {total}
+            </Text>
           </View>
-          <Text style={{ fontSize: 13, fontWeight: "700", color: t.inkSubtle, fontVariant: ["tabular-nums"] }}>
-            {step + 1} / {total}
-          </Text>
-        </View>
+        ) : null}
 
-        <Card style={{ gap: 18, paddingVertical: 28, paddingHorizontal: 22 }}>
+        <Card style={{ gap: 16, paddingVertical: 24, paddingHorizontal: 20 }}>
           <View
             style={{
-              width: 72,
-              height: 72,
-              borderRadius: 22,
+              width: 64,
+              height: 64,
+              borderRadius: 20,
               backgroundColor: t.surfaceMuted,
               alignItems: "center",
               justifyContent: "center",
@@ -172,17 +176,17 @@ function IntroTour({
               borderColor: t.isHighContrast ? t.borderStrong : t.border
             }}
           >
-            <AppIcon name={slide.icon} size={36} color={t.ink} />
+            <AppIcon name={slide.icon} size={32} color={t.ink} />
           </View>
 
           <View style={{ gap: 10 }}>
             <Text
               accessibilityRole="header"
-              style={{ fontSize: 30, lineHeight: 35, fontWeight: "800", letterSpacing: -0.6, color: t.ink }}
+              style={{ fontSize: 28, lineHeight: 33, fontWeight: "800", letterSpacing: -0.6, color: t.ink }}
             >
               {slide.title}
             </Text>
-            <Text style={{ fontSize: 17, lineHeight: 25, color: t.inkMuted }}>
+            <Text style={{ fontSize: 16, lineHeight: 23, color: t.inkMuted }}>
               {slide.body}
             </Text>
             {"note" in slide && slide.note ? (
@@ -195,34 +199,141 @@ function IntroTour({
           {"warn" in slide && slide.warn ? (
             <Banner kind="warn" body={slide.warn} />
           ) : null}
+
+          {mode === "welcome" && isLast ? (
+            <View style={{ gap: 14 }}>
+              <Text style={{ fontSize: 14, lineHeight: 21, color: t.inkMuted }}>
+                • A matching code only shows a device with the shared key generated it — not proof of identity, intent, or safety.{"\n"}
+                • Cannot stop relayed calls, coercion, unlocked/stolen phones, or shared-group leaks. Always call back on a known number before sending money or sensitive info.{"\n"}
+                • For calls, video, and texts only — never use for school pickups or strangers in person.{"\n"}
+                • 100% offline with zero data collected, provided “as is” without warranties.
+              </Text>
+
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+                {onOpenTerms ? (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={onOpenTerms}
+                    style={{ minHeight: 40, justifyContent: "center" }}
+                  >
+                    <Text style={{ fontSize: 15, fontWeight: "700", color: t.ink, textDecorationLine: "underline" }}>
+                      Read Terms of Use
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {onOpenPrivacy ? (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={onOpenPrivacy}
+                    style={{ minHeight: 40, justifyContent: "center" }}
+                  >
+                    <Text style={{ fontSize: 15, fontWeight: "700", color: t.ink, textDecorationLine: "underline" }}>
+                      Read Privacy Policy
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+
+              <View style={{ height: 1, backgroundColor: t.border }} />
+
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: riskAgreed }}
+                onPress={() => setRiskAgreed((prev) => !prev)}
+                style={({ pressed }) => ({
+                  minHeight: 52,
+                  flexDirection: "row",
+                  alignItems: "flex-start",
+                  gap: 12,
+                  paddingVertical: 4,
+                  opacity: pressed ? 0.78 : 1
+                })}
+              >
+                <View
+                  style={{
+                    width: 26,
+                    height: 26,
+                    marginTop: 1,
+                    borderRadius: 8,
+                    borderWidth: 2,
+                    borderColor: riskAgreed ? t.ink : t.borderStrong,
+                    backgroundColor: riskAgreed ? t.ink : t.surface,
+                    alignItems: "center",
+                    justifyContent: "center"
+                  }}
+                >
+                  {riskAgreed ? <AppIcon name="ok" size={16} color={t.bg} strokeWidth={3} /> : null}
+                </View>
+                <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, fontWeight: "600", color: t.ink }}>
+                  I understand that Family OTP is just one layer of security and does not guarantee anyone’s identity, safety, or protection against scams. I am using it at my own risk.
+                </Text>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: termsAgreed }}
+                onPress={() => setTermsAgreed((prev) => !prev)}
+                style={({ pressed }) => ({
+                  minHeight: 52,
+                  flexDirection: "row",
+                  alignItems: "flex-start",
+                  gap: 12,
+                  paddingVertical: 4,
+                  opacity: pressed ? 0.78 : 1
+                })}
+              >
+                <View
+                  style={{
+                    width: 26,
+                    height: 26,
+                    marginTop: 1,
+                    borderRadius: 8,
+                    borderWidth: 2,
+                    borderColor: termsAgreed ? t.ink : t.borderStrong,
+                    backgroundColor: termsAgreed ? t.ink : t.surface,
+                    alignItems: "center",
+                    justifyContent: "center"
+                  }}
+                >
+                  {termsAgreed ? <AppIcon name="ok" size={16} color={t.bg} strokeWidth={3} /> : null}
+                </View>
+                <Text style={{ flex: 1, fontSize: 14, lineHeight: 20, fontWeight: "600", color: t.ink }}>
+                  I am at least 18 years old (or a parent/legal guardian agreeing on behalf of a minor), and I have read and agree to the Terms of Use and Privacy Policy.
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
         </Card>
       </View>
     </ScreenShell>
   );
 }
 
-/** Optional 5-card welcome tour — dismissible via Skip on every step. */
+/** Optional 5-card welcome tour ending with mandatory one-time Terms & Privacy agreement. */
 export function WelcomeView({
-  onAddSomeone,
-  onMoveOldPhone,
+  initialStep = 0,
+  isTermsUpdate = false,
+  onAcceptTerms,
   onPractice,
-  onDismiss,
-  onOpenTerms
+  onOpenTerms,
+  onOpenPrivacy
 }: {
-  onAddSomeone: () => void;
-  onMoveOldPhone: () => void;
+  initialStep?: number;
+  isTermsUpdate?: boolean;
+  onAcceptTerms?: () => void;
   onPractice: () => void;
-  onDismiss?: () => void;
   onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
 }) {
   return (
     <IntroTour
       mode="welcome"
-      onAddSomeone={onAddSomeone}
-      onMoveOldPhone={onMoveOldPhone}
+      initialStep={initialStep}
+      isTermsUpdate={isTermsUpdate}
+      onAcceptTerms={onAcceptTerms}
       onPractice={onPractice}
-      onDismiss={onDismiss}
       onOpenTerms={onOpenTerms}
+      onOpenPrivacy={onOpenPrivacy}
     />
   );
 }

@@ -1,5 +1,5 @@
 export type V2Route =
-  | { name: "welcome" }
+  | { name: "welcome"; initialStep?: number }
   | { name: "home" }
   | { name: "person"; personId: string }
   | { name: "group"; groupId: string }
@@ -26,5 +26,5 @@ export type V2Route =
   | { name: "how-it-works" }
   | { name: "clock"; back?: V2Route }
   | { name: "kid-safety" }
-  | { name: "privacy" }
+  | { name: "privacy"; back?: V2Route }
   | { name: "terms"; back?: V2Route };

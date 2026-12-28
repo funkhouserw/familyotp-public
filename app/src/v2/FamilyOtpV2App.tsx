@@ -5,7 +5,7 @@ import { getScopeTitle } from "../design/formatters";
 import { type AppearanceSetting } from "../design/theme";
 import { FamilyOtpProvider, useFamilyOtp } from "../state/store";
 import type { DeviceAuthResult } from "../storage/deviceAuth";
-import type { VaultAdapter } from "../storage/vault";
+import { CURRENT_TERMS_VERSION, type VaultAdapter } from "../storage/vault";
 import { failedLately } from "../app/views/checking/failures";
 import { AddPersonView } from "./AddPersonView";
 import { BackupView } from "./BackupView";
@@ -74,6 +74,7 @@ function Router({
     hasParentPin,
     setChildMode,
     completeOnboarding,
+    acceptTerms,
     blockLostPhone,
     removePerson,
     resolveGhostKeychainKeep,
@@ -165,13 +166,15 @@ function Router({
       ready &&
       !initialRoute &&
       startupMismatch === "ok" &&
-      !meta.onboarded &&
-      people.length === 0 &&
-      route.name === "home"
+      meta.termsAcceptedVersion !== CURRENT_TERMS_VERSION &&
+      route.name !== "welcome" &&
+      route.name !== "terms" &&
+      route.name !== "privacy"
     ) {
-      setRoute({ name: "welcome" });
+      const hasExisting = Boolean(meta.onboarded || people.length > 0);
+      setRoute({ name: "welcome", initialStep: hasExisting ? 4 : 0 });
     }
-  }, [ready, initialRoute, startupMismatch, meta.onboarded, people.length, route.name]);
+  }, [ready, initialRoute, startupMismatch, meta.termsAcceptedVersion, meta.onboarded, people.length, route.name]);
 
   const appLocked = Boolean(meta.appLockEnabled && !unlocked && !meta.childMode);
 
@@ -207,11 +210,10 @@ function Router({
       } else if (
         route.name === "move-old" ||
         route.name === "how-it-works" ||
-        route.name === "kid-safety" ||
-        route.name === "privacy"
+        route.name === "kid-safety"
       ) {
         setRoute({ name: "settings" });
-      } else if (route.name === "terms") {
+      } else if (route.name === "terms" || route.name === "privacy") {
         setRoute(route.back ?? { name: "settings" });
       } else if (route.name === "set-pin" || route.name === "pin-gate") {
         setRoute(route.back);
@@ -282,6 +284,8 @@ function Router({
       onOpenGroup={(g) => setRoute({ name: "group", groupId: g.id })}
       onOpenMyCodes={() => setRoute({ name: "my-codes" })}
       onAddSomeone={() => setRoute({ name: "add", initialTab: "mine" })}
+      onMoveOldPhone={() => setRoute({ name: "move-new" })}
+      onPractice={() => setRoute({ name: "practice" })}
       onNewGroup={() => setRoute({ name: "new-group" })}
       onJoinGroup={() => setRoute({ name: "join-group" })}
       onOpenSettings={() => setRoute({ name: "settings" })}
@@ -303,11 +307,16 @@ function Router({
     case "welcome":
       return (
         <WelcomeView
-          onAddSomeone={() => setRoute({ name: "add", initialTab: "mine" })}
-          onMoveOldPhone={() => setRoute({ name: "move-new" })}
+          initialStep={route.initialStep ?? 0}
+          isTermsUpdate={Boolean(meta.termsAcceptedVersion && meta.termsAcceptedVersion !== CURRENT_TERMS_VERSION)}
+          onAcceptTerms={() => {
+            void acceptTerms()
+              .then(() => completeOnboarding())
+              .then(() => setRoute(meta.childMode ? { name: "child" } : { name: "home" }));
+          }}
           onPractice={() => setRoute({ name: "practice" })}
-          onDismiss={() => void completeOnboarding().then(() => setRoute({ name: "home" }))}
-          onOpenTerms={() => setRoute({ name: "terms", back: { name: "welcome" } })}
+          onOpenTerms={() => setRoute({ name: "terms", back: { name: "welcome", initialStep: 4 } })}
+          onOpenPrivacy={() => setRoute({ name: "privacy", back: { name: "welcome", initialStep: 4 } })}
         />
       );
     case "how-it-works":
@@ -586,7 +595,7 @@ function Router({
     case "kid-safety":
       return <KidSafetyGuideView onBack={() => setRoute({ name: "settings" })} />;
     case "privacy":
-      return <PrivacyInfoView onBack={() => setRoute({ name: "settings" })} />;
+      return <PrivacyInfoView onBack={() => setRoute(route.back ?? { name: "settings" })} />;
     case "terms":
       return <TermsView onBack={() => setRoute(route.back ?? { name: "settings" })} />;
     case "settings":

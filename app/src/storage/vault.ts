@@ -50,9 +50,15 @@ export interface GroupRecord {
 
 export type AppearancePref = "system" | "light" | "dark" | "high-contrast";
 
+export const CURRENT_TERMS_VERSION = "2026-12-28";
+
 export interface StoredMetadata {
   schemaVersion: 1 | 2;
   onboarded: boolean;
+  /** Version string (CURRENT_TERMS_VERSION) the user explicitly agreed to. */
+  termsAcceptedVersion?: string;
+  /** Unix timestamp (seconds) when the user explicitly agreed to Terms & Privacy. */
+  termsAcceptedAtSec?: number;
   defaultDisplayName?: string;
   /** Display-only UI direction preference (never affects crypto or QR payloads) */
   styleDirection?: "airy" | "tactile" | "studio";

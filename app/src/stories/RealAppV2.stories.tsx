@@ -16,6 +16,7 @@ import { CodeTokenSvg } from "../ui/controls";
 import { FamilyOtpV2App } from "../v2/FamilyOtpV2App";
 import type { V2Route } from "../v2/types";
 import {
+  CURRENT_TERMS_VERSION,
   EMPTY_METADATA,
   groupSecretKey,
   MemoryVaultAdapter,
@@ -28,9 +29,15 @@ import { hashParentPin } from "../state/storeHelpers";
 import { bytesToHex, randomBytes } from "../core/encoding";
 import { encodeGroupInvite } from "../core/groupInvite";
 
-function makeSeededVault(appearance: AppTheme = "light", childMode = false): MemoryVaultAdapter {
+function makeSeededVault(appearance: AppTheme = "light", childMode = false, deterministic = false): MemoryVaultAdapter {
   const vault = new MemoryVaultAdapter();
   const now = Math.floor(Date.now() / 1000);
+  const makeSecret = (seed: number) => {
+    if (!deterministic) return randomBytes(32);
+    const out = new Uint8Array(32);
+    for (let i = 0; i < 32; i++) out[i] = (seed * 73 + i * 37 + 19) & 0xff;
+    return out;
+  };
   const specs: Array<{ id: string; name: string; preset: PersonRecord["theirPresetId"]; myPreset: PersonRecord["myPresetId"]; rate: 30 | 60 | 120 | 300; pinned: boolean; usual: boolean }> = [
     { id: "11111111-1111-4111-8111-111111111101", name: "Maya", preset: "cs_kid_3@v1", myPreset: "cs_kid_3@v1", rate: 120, pinned: true, usual: false },
     { id: "11111111-1111-4111-8111-111111111102", name: "Sarah", preset: "n_6@v1", myPreset: "n_6@v1", rate: 60, pinned: true, usual: true },
@@ -77,10 +84,10 @@ function makeSeededVault(appearance: AppTheme = "light", childMode = false): Mem
     { id: "44444444-4444-4444-8444-444444444403", name: "My Friends", memberIds: [specs[5].id, specs[6].id, specs[1].id], pinned: false }
   ];
 
-  void vault.setSecretString(groupSecretKey(familyGroupId), bytesToHex(randomBytes(32)));
+  void vault.setSecretString(groupSecretKey(familyGroupId), bytesToHex(makeSecret(99)));
 
-  for (const s of specs) {
-    void vault.setSecretString(personSecretKey(s.id), bytesToHex(randomBytes(32)));
+  for (let i = 0; i < specs.length; i++) {
+    void vault.setSecretString(personSecretKey(specs[i].id), bytesToHex(makeSecret(i + 1)));
   }
   if (childMode) {
     void vault.setSecretString(SECRET_KEY_PARENT_PIN, hashParentPin("1234"));
@@ -89,6 +96,8 @@ function makeSeededVault(appearance: AppTheme = "light", childMode = false): Mem
     ...EMPTY_METADATA,
     schemaVersion: 2,
     onboarded: true,
+    termsAcceptedVersion: CURRENT_TERMS_VERSION,
+    termsAcceptedAtSec: now,
     defaultDisplayName: "Alex",
     appearance,
     childMode,
@@ -226,6 +235,47 @@ export const TextsAndOlderTimestamps: S = {
 };
 export const SettingsAndPermissions: S = {
   render: () => <Frame appearance="light" initialRoute={{ name: "settings" }} />
+};
+
+function StoreCaptureView() {
+  const shot = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("shot") ?? "home" : "home";
+  const childMode = shot === "limited";
+  const vault = useMemo(() => makeSeededVault("light", childMode, true), [childMode]);
+  const initialRoute = useMemo<V2Route>(() => {
+    switch (shot) {
+      case "teddy":
+        return { name: "person", personId: "11111111-1111-4111-8111-111111111104" };
+      case "maya":
+        return { name: "person", personId: "11111111-1111-4111-8111-111111111101" };
+      case "group":
+        return { name: "group", groupId: "44444444-4444-4444-8444-444444444401" };
+      case "mycodes":
+        return { name: "my-codes" };
+      case "limited":
+        return { name: "child" };
+      default:
+        return { name: "home" };
+    }
+  }, [shot]);
+
+  return (
+    <div style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", overflow: "hidden", display: "flex", flexDirection: "column", background: "#F7F6F3" }}>
+      <SafeAreaProvider>
+        <ThemeProvider theme="light" cvd="normal">
+          <FamilyOtpV2App
+            vault={vault}
+            initialRoute={initialRoute}
+            mockAuthResult="authenticated"
+          />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </div>
+  );
+}
+
+export const StoreCapture: S = {
+  parameters: { layout: "fullscreen" },
+  render: () => <StoreCaptureView />
 };
 
 type SentenceTab = "nums" | "adjs" | "verbs" | "nouns";

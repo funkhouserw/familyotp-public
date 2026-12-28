@@ -50,6 +50,7 @@ import {
   GROUP_SHARED_SPEAKER_ID
 } from "../core/groupInvite";
 import {
+  CURRENT_TERMS_VERSION,
   detectStartupMismatch,
   EMPTY_METADATA,
   ensureV2Defaults,
@@ -206,6 +207,7 @@ interface FamilyOtpContextValue {
   setExtraLargeCodes: (enabled: boolean) => Promise<void>;
   setReduceMotion: (enabled: boolean) => Promise<void>;
   completeOnboarding: () => Promise<void>;
+  acceptTerms: () => Promise<void>;
   /* --- v2 plain contact-list API (C1–C18, Q1–Q3, Q5) --- */
   people: PersonRecord[];
   groups: GroupRecord[];
@@ -1637,6 +1639,15 @@ export function FamilyOtpProvider({
     await persistMeta({ ...curMeta, onboarded: true });
   }, [persistMeta]);
 
+  const acceptTerms = useCallback(async () => {
+    const curMeta = metaRef.current;
+    await persistMeta({
+      ...curMeta,
+      termsAcceptedVersion: CURRENT_TERMS_VERSION,
+      termsAcceptedAtSec: Math.floor(Date.now() / 1000)
+    });
+  }, [persistMeta]);
+
   /* ---------------------------------------------------------------------- */
   /* v2 Plain Contact-List + Isolated Pairwise Secrets API (C1–C18, Q1–Q3)  */
   /* ---------------------------------------------------------------------- */
@@ -2832,6 +2843,7 @@ export function FamilyOtpProvider({
       setExtraLargeCodes,
       setReduceMotion,
       completeOnboarding,
+      acceptTerms,
       people,
       groups,
       usualPresetId,
@@ -2919,6 +2931,7 @@ export function FamilyOtpProvider({
       setExtraLargeCodes,
       setReduceMotion,
       completeOnboarding,
+      acceptTerms,
       people,
       groups,
       usualPresetId,
