@@ -810,33 +810,117 @@ export function KidSafetyGuideView({ onBack }: { onBack: () => void }) {
 
 export function TermsView({ onBack }: { onBack: () => void }) {
   const t = useAppTheme();
+  const body = { fontSize: 15, lineHeight: 22, color: t.inkMuted };
+  const heading = { fontSize: 17, fontWeight: "800" as const, color: t.ink };
+  const strong = { fontWeight: "700" as const, color: t.ink };
   return (
     <ScreenShell title="Terms of Use" onBack={onBack}>
-      <Text style={{ fontSize: 13, color: t.inkSubtle }}>
-        Effective December 28, 2026
+      <Text style={{ fontSize: 13, lineHeight: 19, color: t.inkSubtle }}>
+        Effective December 29, 2026 · Published by Corporate Shill LLC · Online mirror: https://familyotp.com/terms
       </Text>
+      <Text style={body}>
+        Please read these Terms of Use carefully before using Family OTP. By checking the agreement boxes in the app or otherwise accessing or using Family OTP, you agree to be bound by these Terms and our Privacy Policy.
+      </Text>
+
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Not proof of identity or safety</Text>
-        <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
-          A matching code only shows that a device holding a shared key produced that code for that time window. It is not proof of someone’s identity, intent, or safety, and Family OTP cannot stop every scam or unauthorized access.
+        <Text style={heading}>1. Acceptance of Terms and eligibility</Text>
+        <Text style={body}>
+          You must be at least <Text style={strong}>18 years old</Text> (or the age of majority in your jurisdiction) to accept these Terms independently. If Family OTP is installed or used by a person under 18, a <Text style={strong}>parent or legal guardian</Text> must review, accept these Terms on the minor’s behalf, configure the app (such as Limited access mode), and supervise its use. If you do not agree to these Terms, do not use Family OTP.
+        </Text>
+        <Text style={body}>
+          When we materially update these Terms or the Privacy Policy, the app increments its required policy version and prompts users to review and re-confirm agreement before continuing.
         </Text>
       </Card>
+
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Known security limits &amp; assumption of risk</Text>
-        <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
-          Family OTP cannot stop relayed codes, coercion, someone being tricked into reading a code aloud, unlocked, stolen, or compromised devices, shared-group leaks, or drifted phone clocks. Always hang up and call back on a number you already saved before sending money, buying gift cards, or sharing passwords or private information.
+        <Text style={heading}>2. Nature of Family OTP and security limitations</Text>
+        <Text style={body}>
+          Family OTP is a free, offline utility designed to serve as <Text style={strong}>one supplemental layer of verification</Text>. A matching code indicates only that a device possessing a shared cryptographic key generated that code for a given time window. <Text style={strong}>A matching code does not guarantee anyone’s identity, authority, intent, honesty, or safety.</Text>
+        </Text>
+        <Text style={body}>
+          You expressly acknowledge and understand that Family OTP <Text style={strong}>cannot stop or detect</Text>:
+        </Text>
+        <Text style={body}>
+          • <Text style={strong}>Relayed codes:</Text> An attacker calling a trusted contact simultaneously, obtaining their live code, and repeating it to you;{"\n"}
+          • <Text style={strong}>Coercion or social engineering:</Text> Someone being forced, threatened, or tricked into reading their code aloud;{"\n"}
+          • <Text style={strong}>Compromised, unlocked, or stolen devices:</Text> Malware, spyware, screen-monitoring software, OS vulnerabilities, or anyone with physical access to an unlocked device;{"\n"}
+          • <Text style={strong}>Shared group code exposure:</Text> Shared group codes use one shared key visible to all members of that group and are inherently less secure than isolated 1-on-1 keys; forwarded or saved 10-minute group invites can be exploited by a determined attacker who knows when the invite was sent;{"\n"}
+          • <Text style={strong}>Historical message checks:</Text> Timestamped codes copied into texts or emails are not cryptographically bound to the message text and can be copied from older communications;{"\n"}
+          • <Text style={strong}>Clock drift or pairing interception:</Text> Incorrect device clocks can cause valid codes to fail, and skipping the optional 6-word safety check during remote pairing leaves key swaps undetected;{"\n"}
+          • <Text style={strong}>Data loss:</Text> Because cloud backups are disabled by design, losing or wiping a device without transferring keys or saving paper backups permanently removes those keys.
+        </Text>
+        <Text style={body}>
+          For additional plain-English examples, see Limitations of Family OTP at https://familyotp.com/limitations.
         </Text>
       </Card>
+
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Children, elders &amp; physical safety</Text>
-        <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
-          Family OTP is for phone calls, video chats, and texts only — never use it for school pickups, emergencies, or strangers in person. If you set up Family OTP or Limited access mode for a child or dependent, you confirm you are their parent or legal guardian and are responsible for configuring and supervising its use.
+        <Text style={heading}>3. Assumption of risk and your responsibilities</Text>
+        <Text style={body}>
+          You use Family OTP entirely <Text style={strong}>at your own risk</Text> and remain solely responsible for every decision and action you take based on a matching or non-matching code, including financial transfers, gift card purchases, password resets, or disclosures of sensitive information.
+        </Text>
+        <Text style={body}>You agree to:</Text>
+        <Text style={body}>
+          • Independently hang up and call back on a previously known, trusted phone number before acting on urgent requests involving money, passwords, secrecy, or emergencies;{"\n"}
+          • Keep your device protected by a passcode, Face ID, or fingerprint lock, and keep your operating system and automatic date/time settings up to date;{"\n"}
+          • Use isolated 1-on-1 contacts rather than shared group codes for high-stakes verification; and{"\n"}
+          • Use the app only in compliance with applicable local, state, national, and international laws.
         </Text>
       </Card>
+
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>No warranty &amp; limitation of liability</Text>
-        <Text style={{ fontSize: 15, lineHeight: 22, color: t.inkMuted }}>
-          Family OTP is provided “AS IS” and “AS AVAILABLE,” without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement. To the maximum extent permitted by applicable law, the authors, maintainers, and contributors are not liable for any direct, indirect, incidental, special, consequential, or punitive damages, fraud losses, or unauthorized access arising out of your use of or inability to use the app. Licensed under GNU AGPLv3 (AGPL-3.0-only).
+        <Text style={heading}>4. No physical safety, school pickup, or emergency use</Text>
+        <Text style={body}>
+          Family OTP is intended solely for <Text style={strong}>phone calls, video chats, and text/email messages</Text>. It is <Text style={strong}>not</Text> designed or approved for — and must never be relied upon for — in-person stranger verification, school pickups, childcare custody exchanges, medical or life-safety emergencies, or critical infrastructure. In any emergency, contact local emergency services directly.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>5. Open-source license and intellectual property</Text>
+        <Text style={body}>
+          The Family OTP application source code is licensed under the <Text style={strong}>GNU Affero General Public License v3.0 (AGPL-3.0-only)</Text> and available for inspection at https://github.com/funkhouserw/familyotp-public. Nothing in these Terms restricts your rights under the AGPL-3.0-only license with respect to the source code. “Family OTP” branding, icons, and website materials remain the property of their respective owners.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>6. Disclaimer of warranties</Text>
+        <Text style={body}>
+          TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, FAMILY OTP (INCLUDING THE APP, WEBSITE, SOURCE CODE, DOCUMENTATION, AND ALL UPDATES) IS PROVIDED <Text style={strong}>“AS IS”</Text> AND <Text style={strong}>“AS AVAILABLE,”</Text> WITH ALL FAULTS AND WITHOUT WARRANTY OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY. THE PUBLISHERS, AUTHORS, MAINTAINERS, AND CONTRIBUTORS EXPRESSLY DISCLAIM ALL WARRANTIES, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, ACCURACY, RELIABILITY, SECURITY, AND UNINTERRUPTED OR ERROR-FREE OPERATION. NO ORAL OR WRITTEN INFORMATION OR ADVICE GIVEN BY US SHALL CREATE A WARRANTY.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>7. Limitation of liability</Text>
+        <Text style={body}>
+          TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL CORPORATE SHILL LLC, ITS OWNERS, AFFILIATES, AUTHORS, MAINTAINERS, OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES WHATSOEVER — INCLUDING, WITHOUT LIMITATION, DAMAGES FOR FINANCIAL LOSS, FRAUD, SCAMS, IMPERSONATION, IDENTITY THEFT, UNAUTHORIZED ACCESS, COMPROMISED OR LOST KEYS, DATA LOSS, PERSONAL INJURY, OR EMOTIONAL DISTRESS — ARISING OUT OF OR RELATED TO YOUR USE OF, RELIANCE UPON, OR INABILITY TO USE FAMILY OTP, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES AND REGARDLESS OF THE LEGAL THEORY (CONTRACT, TORT, NEGLIGENCE, STRICT LIABILITY, OR OTHERWISE).
+        </Text>
+        <Text style={body}>
+          BECAUSE FAMILY OTP IS PROVIDED FREE OF CHARGE, TO THE FULLEST EXTENT PERMITTED BY LAW OUR TOTAL AGGREGATE LIABILITY FOR ALL CLAIMS RELATING TO FAMILY OTP SHALL NOT EXCEED <Text style={strong}>ZERO U.S. DOLLARS ($0.00)</Text> (OR THE MINIMUM AMOUNT REQUIRED BY APPLICABLE LAW WHERE A $0 CAP IS NOT ENFORCEABLE). SOME JURISDICTIONS DO NOT ALLOW CERTAIN WARRANTY DISCLAIMERS OR LIABILITY LIMITATIONS; IN THOSE JURISDICTIONS, OUR LIABILITY IS LIMITED TO THE GREATEST EXTENT PERMITTED BY LAW.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>8. Indemnification</Text>
+        <Text style={body}>
+          To the extent permitted by applicable law, you agree to indemnify, defend, and hold harmless Corporate Shill LLC, its owners, authors, maintainers, and contributors from and against any third-party claims, damages, losses, liabilities, and expenses (including reasonable attorneys’ fees) arising out of your misuse of Family OTP, your breach of these Terms, or your violation of any law or third-party right.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>9. Governing law, severability, and entire agreement</Text>
+        <Text style={body}>
+          These Terms are governed by the laws of the United States and the State of Wyoming (without regard to conflict-of-law principles), except where mandatory consumer-protection laws of your residence apply. If any provision of these Terms is held unenforceable or invalid, that provision will be enforced to the maximum extent permissible and the remaining provisions will stay in full force and effect. Failure to enforce any right does not waive that right. These Terms, together with the Privacy Policy and the AGPL-3.0-only license (as to source code), constitute the entire agreement regarding your use of Family OTP.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>10. Changes to these Terms and contact</Text>
+        <Text style={body}>
+          We may revise these Terms from time to time by posting an updated version at https://familyotp.com/terms with a new effective date and updating the in-app version gate so users are asked to re-accept before continuing.
+        </Text>
+        <Text style={body}>
+          <Text style={strong}>Questions:</Text> support@familyotp.com{"\n"}
+          <Text style={strong}>Security reports:</Text> security@familyotp.com
         </Text>
       </Card>
     </ScreenShell>
@@ -845,22 +929,136 @@ export function TermsView({ onBack }: { onBack: () => void }) {
 
 export function PrivacyInfoView({ onBack }: { onBack: () => void }) {
   const t = useAppTheme();
+  const body = { fontSize: 15, lineHeight: 22, color: t.inkMuted };
+  const heading = { fontSize: 17, fontWeight: "800" as const, color: t.ink };
+  const strong = { fontWeight: "700" as const, color: t.ink };
   return (
-    <ScreenShell title="Privacy promise" onBack={onBack}>
+    <ScreenShell title="Privacy Policy" onBack={onBack}>
+      <Text style={{ fontSize: 13, lineHeight: 19, color: t.inkSubtle }}>
+        Effective December 29, 2026 · Applies to Family OTP (com.familyotp.app) and familyotp.com · Online mirror: https://familyotp.com/privacy
+      </Text>
+      <Text style={body}>
+        Family OTP is built to operate completely offline. We do not collect, receive, transmit, store on a server, sell, or share any personal information.
+      </Text>
+
       <Card>
-        <Text style={{ fontSize: 18, fontWeight: "800", color: t.ink }}>Offline by construction</Text>
-        <Text style={{ fontSize: 15, lineHeight: 23, color: t.inkMuted }}>
-          • Zero accounts, zero servers, zero cloud sync.{"\n"}
-          • Zero analytics, zero ads, zero tracking SDKs.{"\n"}
-          • 1-on-1 pairing QR codes and 4 sentences never contain your secret key (two-way X25519).{"\n"}
-          • Optional shared group invites carry a 10-minute time-masked group secret for convenience — rotate a group code if an invite leaks.{"\n"}
-          • Android release builds strip the INTERNET permission entirely.{"\n"}
-          • Contact photos are picked one at a time — Family OTP never reads your address book.{"\n"}
-          • Local metadata and photos are excluded from iCloud and Android backups.
+        <Text style={heading}>1. Who we are and scope</Text>
+        <Text style={body}>
+          This Privacy Policy describes how Family OTP — published by Corporate Shill LLC for iOS, iPadOS, and Android (package/bundle identifier com.familyotp.app) and its companion documentation site at https://familyotp.com — handles information.
         </Text>
       </Card>
+
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: "800", color: t.ink }}>Open-source software</Text>
+        <Text style={heading}>2. Information we do not collect</Text>
+        <Text style={body}>
+          Family OTP contains no accounts, no registration, no backend servers, no cloud database, no analytics or telemetry SDKs, no crash-reporting SDKs, no advertising frameworks, no tracking cookies, and no device fingerprinting. Specifically, we do <Text style={strong}>not</Text> collect or receive:
+        </Text>
+        <Text style={body}>
+          • Names, email addresses, phone numbers, or contact lists;{"\n"}
+          • Cryptographic keys, pairing codes, verification codes, or backup phrases;{"\n"}
+          • Photos, camera frames, or audio/video recordings;{"\n"}
+          • Location data, IP addresses from app usage, advertising IDs, or usage diagnostics;{"\n"}
+          • Information about who you communicate with, how often you check codes, or when the app is opened.
+        </Text>
+        <Text style={body}>
+          Because no personal data is transmitted to us, we do not sell, rent, trade, or share personal data with any third party for any purpose.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>3. How data stays on your device</Text>
+        <Text style={body}>
+          All information you enter into Family OTP remains exclusively on your physical device:
+        </Text>
+        <Text style={body}>
+          • <Text style={strong}>Pairing secrets:</Text> Generated locally on the paired devices using ephemeral X25519 key agreement and stored in hardware-backed, device-only secure storage (iOS Keychain with WHEN_UNLOCKED_THIS_DEVICE_ONLY; Android Keystore via expo-secure-store).{"\n"}
+          • <Text style={strong}>Local app metadata:</Text> Display names, group names, accessibility settings, failure counters, and Terms acceptance timestamps are stored in a local on-device SQLite database.{"\n"}
+          • <Text style={strong}>Optional contact photos:</Text> If you manually assign a photo to a contact, only that single chosen copy is stored inside the app’s private local directory.{"\n"}
+          • <Text style={strong}>Cloud backups disabled:</Text> Android sets android:allowBackup="false", and iOS Keychain items are restricted to the device only so keys do not transfer through iCloud Backup or cloud restore.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>4. Device permissions and exact purpose</Text>
+        <Text style={body}>
+          • <Text style={strong}>Camera (optional):</Text> Used solely inside the app to scan Family OTP QR codes in real time on your device. Camera frames are processed in memory and are never recorded, saved, or uploaded.{"\n"}
+          • <Text style={strong}>System photo picker (optional):</Text> Used only when you choose a single photo for a contact or select a temporary pairing QR screenshot someone sent you. Family OTP never requests access to your full photo library.{"\n"}
+          • <Text style={strong}>Face ID, fingerprint, or device passcode (optional):</Text> Handled solely by iOS or Android to gate viewing your own outgoing codes (My codes), revealing all codes at once, displaying emergency backup phrases, or erasing all data. Family OTP never receives, stores, or transmits biometric data.{"\n"}
+          • <Text style={strong}>Android network and sensitive permissions removed:</Text> Release builds for Android explicitly strip INTERNET, ACCESS_NETWORK_STATE, READ_CONTACTS, WRITE_CONTACTS, RECORD_AUDIO, SYSTEM_ALERT_WINDOW, and READ_MEDIA_IMAGES. Family OTP cannot access the internet on Android even if asked.{"\n"}
+          • <Text style={strong}>Address book and microphone:</Text> Never requested on iOS, iPadOS, or Android.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>5. Sharing via QR codes, links, and messages</Text>
+        <Text style={body}>
+          If you choose to tap Share QR, Copy 4 sentences, Copy with time, or share a 10-minute group invite link, the operating system hands that payload to the messaging or email app <Text style={strong}>you</Text> select. Once sent outside Family OTP, that third-party app’s privacy policy governs transmission and storage. 1-on-1 pairing QR codes and sentences contain only a temporary public key (never your shared secret); shared group invites contain a 10-minute time-masked group secret.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>6. User controls and data deletion</Text>
+        <Text style={body}>
+          You control 100% of your data locally on your device:
+        </Text>
+        <Text style={body}>
+          • Delete an individual person or group at any time from their screen or the ••• menu.{"\n"}
+          • Permanently erase all contacts, groups, keys, settings, and photos via <Text style={strong}>Settings → Erase all data</Text> (requires device authentication and typing ERASE).{"\n"}
+          • Uninstalling Family OTP removes the app and its local database from your device. (On iOS, reinstalling may surface orphaned Keychain keys; Family OTP prompts you to erase them cleanly.)
+        </Text>
+        <Text style={body}>
+          Because we maintain no servers or accounts, there is no remote data to request, export, or delete from us.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>7. Children’s privacy (COPPA and GDPR-K)</Text>
+        <Text style={body}>
+          Family OTP is designed to be safe for families, including children, older adults, and shared devices. Because the app collects, stores remotely, or transmits <Text style={strong}>no personal information whatsoever</Text> from any user — including children under 13 (or under 16 in the EEA/UK) — no children’s personal data is collected under COPPA, GDPR-K, or comparable laws. When a parent or legal guardian enables Limited access mode, they configure contacts locally and lock Settings behind a local 4-digit PIN.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>8. App stores, operating systems, and website hosting</Text>
+        <Text style={body}>
+          • <Text style={strong}>Apple App Store and Google Play Store:</Text> When you download or update Family OTP, Apple or Google may collect purchase, download, or OS-level crash/diagnostic metrics according to your device settings and their own privacy policies. We do not receive personally identifiable data from those stores.{"\n"}
+          • <Text style={strong}>Website (familyotp.com):</Text> Our static website uses no cookies, no analytics scripts, no advertising pixels, and no third-party embeds. It is hosted on Vercel, which processes standard technical HTTP request data (such as IP address and user-agent headers) solely to deliver web pages and maintain security.{"\n"}
+          • <Text style={strong}>Email inquiries:</Text> If you email support@familyotp.com or security@familyotp.com, we use your email address and message solely to reply to your inquiry and do not add you to marketing lists or sell your contact information.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>9. Regional privacy rights (CCPA/CPRA, GDPR, UK GDPR)</Text>
+        <Text style={body}>
+          If you reside in California, other US states with consumer privacy laws, the European Economic Area, the United Kingdom, or similar jurisdictions, you may have rights to access, correct, delete, or restrict processing of personal information, and to opt out of the sale or sharing of personal information. Because Family OTP collects, sells, and shares <Text style={strong}>zero</Text> personal data on any server, there is no stored profile to access, export, or opt out of. All local data can be inspected, edited, or erased directly on your device at any time.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>10. Open-source verification</Text>
+        <Text style={body}>
+          You do not have to take our word for it. The source code for Family OTP is published for public audit under the GNU AGPLv3 license (AGPL-3.0-only) at https://github.com/funkhouserw/familyotp-public.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>11. Changes to this Privacy Policy</Text>
+        <Text style={body}>
+          If we materially update this Privacy Policy, we will post the revised version at https://familyotp.com/privacy with a new effective date and bump the in-app policy version so users are prompted to review and re-accept the updated policy and Terms of Use before continuing.
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>12. Contact us</Text>
+        <Text style={body}>
+          <Text style={strong}>General &amp; privacy questions:</Text> support@familyotp.com{"\n"}
+          <Text style={strong}>Security disclosures:</Text> security@familyotp.com{"\n"}
+          <Text style={strong}>Terms of Use:</Text> https://familyotp.com/terms
+        </Text>
+      </Card>
+
+      <Card>
+        <Text style={heading}>Open-source libraries</Text>
         <Text style={{ fontSize: 14, lineHeight: 21, color: t.inkMuted }}>
           Built with React Native, Expo, @noble/hashes, @noble/curves, react-native-svg, and qrcode (MIT / ISC licenses).
         </Text>

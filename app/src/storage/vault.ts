@@ -50,7 +50,7 @@ export interface GroupRecord {
 
 export type AppearancePref = "system" | "light" | "dark" | "high-contrast";
 
-export const CURRENT_TERMS_VERSION = "2026-12-28";
+export const CURRENT_TERMS_VERSION = "2026-12-29";
 
 export interface StoredMetadata {
   schemaVersion: 1 | 2;
