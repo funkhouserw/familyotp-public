@@ -1,4 +1,9 @@
 {
+  "rewrites": [
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/limitations", "destination": "/limitations.html" }
+  ],
   "redirects": [
     { "source": "/docs", "destination": "/guide/", "permanent": true },
     { "source": "/docs/:path*", "destination": "/guide/", "permanent": true }
