@@ -6,13 +6,13 @@
   <title>Family OTP — Make sure the call, video call, Zoom, or text is really from them</title>
   <meta
     name="description"
-    content="Free offline app for iPhone, iPad, and Android that helps families, older parents, and kids confirm calls, video calls, Zoom meetings, and texts with changing codes. No tracking, no account, and no internet."
+    content="Free, open-source offline app for iPhone, iPad, and Android that helps families, older parents, and kids confirm calls, video calls, Zoom meetings, and texts with changing codes. Zero data, zero analytics, zero tracking."
   />
   <link rel="canonical" href="https://familyotp.com/" />
   <meta property="og:title" content="Family OTP — Make sure the call, video call, Zoom, or text is really from them" />
   <meta
     property="og:description"
-    content="Scammers can spoof caller ID and clone voices in seconds. Family OTP shows the same changing code on both phones with no tracking, no account, and no internet."
+    content="Scammers can spoof caller ID and clone voices in seconds. Family OTP is free, open source, and offline — zero data, zero analytics, zero tracking."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://familyotp.com/" />
@@ -20,7 +20,7 @@
   <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="./favicon.png" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -30,7 +30,9 @@
     "operatingSystem": "iOS, iPadOS, Android",
     "url": "https://familyotp.com/",
     "image": "https://familyotp.com/icon.png",
-    "description": "Free offline app that helps families, older parents, and kids verify calls, video calls, Zoom meetings, and texts using rotating passcodes, everyday words, or patterned shapes.",
+    "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "codeRepository": "https://github.com/funkhouserw/familyotp-public",
+    "description": "Free, open-source offline app that helps families, older parents, and kids verify calls, video calls, Zoom meetings, and texts using rotating passcodes, everyday words, or patterned shapes. Zero data, zero analytics, zero tracking.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -171,16 +173,20 @@
     <section class="promise-strip" aria-label="Core privacy promise">
       <div class="container promise-grid">
         <div class="promise-item">
-          <strong>No tracking</strong>
-          <span>Zero ads or hidden analytics.</span>
+          <strong>Zero data collected</strong>
+          <span>No accounts, no cloud, nothing leaves your phone.</span>
         </div>
         <div class="promise-item">
-          <strong>No internet</strong>
-          <span>No account or cloud storage.</span>
+          <strong>Zero analytics or tracking</strong>
+          <span>No ads, no telemetry, no hidden SDKs.</span>
         </div>
         <div class="promise-item">
-          <strong>Fully on your phone</strong>
-          <span>Everything stays on your device.</span>
+          <strong>100% offline</strong>
+          <span>No internet needed. Android strips the permission.</span>
+        </div>
+        <div class="promise-item">
+          <strong>Open source (AGPL-3.0)</strong>
+          <span>Inspect every line on <a class="text-link" href="https://github.com/funkhouserw/familyotp-public">GitHub</a>.</span>
         </div>
       </div>
     </section>
@@ -281,6 +287,9 @@
             Your code secrets stay locked inside your phone’s built-in secure storage (iOS Keychain or Android Keystore). Contact photos are picked one at a time, so the app never asks to read your address book or full photo library. Local data is excluded from iCloud and Android backups; if you get a new phone, you can move everyone over with a QR code or just connect again.
           </p>
           <p class="body-copy">
+            You don’t have to take our word for it: Family OTP is open source under GNU AGPLv3, so anyone can audit the full source code on <a class="text-link" href="https://github.com/funkhouserw/familyotp-public">GitHub</a>.
+          </p>
+          <p class="body-copy">
             Read our full <a class="text-link" href="./privacy.html">Privacy Policy</a>, <a class="text-link" href="./terms.html">Terms of Use</a>, and <a class="text-link" href="./limitations.html">Limitations of Family OTP</a>.
           </p>
         </div>
@@ -293,6 +302,7 @@
             <div><dt>Address book</dt><dd>Never requested</dd></div>
             <div><dt>Photo library access</dt><dd>Not requested</dd></div>
             <div><dt>Internet access</dt><dd>Never used (Android isn’t even granted it)</dd></div>
+            <div><dt>Source code</dt><dd><a class="text-link" href="https://github.com/funkhouserw/familyotp-public">Open source (AGPL-3.0) on GitHub</a></dd></div>
             <div><dt>Price</dt><dd>Free</dd></div>
           </dl>
         </div>
@@ -324,6 +334,7 @@
         <a class="text-link" href="./limitations.html">Limitations of Family OTP</a> ·
         <a class="text-link" href="./terms.html">Terms</a> ·
         <a class="text-link" href="./privacy.html">Privacy</a> ·
+        <a class="text-link" href="https://github.com/funkhouserw/familyotp-public">GitHub</a> ·
         <a class="text-link" href="./ai/index.html">/ai</a> ·
         This site uses no cookies or tracking.
       </span>
