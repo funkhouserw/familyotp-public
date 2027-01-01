@@ -5,9 +5,14 @@ storybook-static/
 app/ios/Pods/
 app/ios/build/
 app/android/.gradle/
+app/android/.kotlin/
 app/android/build/
 app/android/app/build/
 app/android/local.properties
+app/android/keystore.properties
+app/ios/.xcode.env.local
+**/xcuserdata/
+.vercel/
 *.log
 *.tsbuildinfo
 .DS_Store
