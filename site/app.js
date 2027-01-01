@@ -1,53 +1,111 @@
 (() => {
-  // 1. Rotating channel headline
-  const channelEl = document.getElementById("rotatingChannel");
-  const channels = ["call", "video call", "Zoom", "text"];
+  // 1. Rotating channel headline (2-line zero-shift vertical reel)
+  const reelEl = document.getElementById("channelReel");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let channelIdx = 0;
 
-  if (channelEl && !reduceMotion) {
-    setInterval(() => {
-      if (document.hidden) return;
-      channelEl.classList.add("is-swapping");
-      setTimeout(() => {
-        channelIdx = (channelIdx + 1) % channels.length;
-        channelEl.textContent = channels[channelIdx];
-        channelEl.classList.remove("is-swapping");
-      }, 190);
-    }, 2600);
+  if (reelEl && !reduceMotion) {
+    const items = Array.from(reelEl.querySelectorAll(".channel-item"));
+    let channelIdx = 0;
+
+    if (items.length > 1) {
+      setInterval(() => {
+        if (document.hidden) return;
+        const current = items[channelIdx];
+        channelIdx = (channelIdx + 1) % items.length;
+        const next = items[channelIdx];
+
+        // Ensure next starts cleanly below before animating in
+        next.classList.remove("is-leaving", "is-active");
+        void next.offsetWidth;
+
+        current.classList.remove("is-active");
+        current.classList.add("is-leaving");
+        next.classList.add("is-active");
+
+        setTimeout(() => {
+          current.classList.remove("is-leaving");
+        }, 500);
+      }, 2600);
+    }
   }
 
-  // 2. Real iPhone screenshot switcher
+  // 2. Hero demo video controls
+  const heroVideo = document.getElementById("heroVideo");
+  const videoToggle = document.getElementById("heroVideoToggle");
+  const videoReplay = document.getElementById("heroVideoReplay");
+
+  if (heroVideo && videoToggle) {
+    const labelEl = videoToggle.querySelector(".ctrl-label");
+    const syncToggleUI = (isPaused) => {
+      videoToggle.setAttribute("aria-pressed", String(isPaused));
+      videoToggle.setAttribute("aria-label", isPaused ? "Play demo video" : "Pause demo video");
+      if (labelEl) labelEl.textContent = isPaused ? "Play" : "Pause";
+    };
+
+    if (reduceMotion) {
+      heroVideo.pause();
+      heroVideo.removeAttribute("autoplay");
+      syncToggleUI(true);
+    }
+
+    videoToggle.addEventListener("click", () => {
+      if (heroVideo.paused) {
+        heroVideo.play().catch(() => {});
+        syncToggleUI(false);
+      } else {
+        heroVideo.pause();
+        syncToggleUI(true);
+      }
+    });
+
+    if (videoReplay) {
+      videoReplay.addEventListener("click", () => {
+        heroVideo.currentTime = 0;
+        heroVideo.play().catch(() => {});
+        syncToggleUI(false);
+      });
+    }
+
+    heroVideo.addEventListener("play", () => syncToggleUI(false));
+    heroVideo.addEventListener("pause", () => syncToggleUI(true));
+  }
+
+  // 3. Real iPhone screenshot switcher
   const imgEl = document.getElementById("appScreenshot");
   const captionEl = document.getElementById("shotCaption");
   const panelEl = document.getElementById("shot-panel");
   const tabs = Array.from(document.querySelectorAll(".shot-tab"));
 
   const shots = {
+    mycodes: {
+      src: "./screenshots/screen-mycodes.png",
+      alt: "Real iPhone screenshot of My codes showing live outgoing codes for My Family (128 332), Ben (040 416), Maya's shapes, and Teddy's words (piano, coral).",
+      caption: "Your live outgoing codes—every person gets their own unique code so nobody else can reuse it."
+    },
     home: {
       src: "./screenshots/screen-home.png",
-      alt: "Real iPhone screenshot of Family OTP Contacts screen showing live codes for Ben, Maya, Sarah, and the My Family shared group code.",
-      caption: "Contacts screen with live codes unlocked for family members and a shared group code."
+      alt: "Real iPhone screenshot of Family OTP Who's calling? screen with pinned contacts, groups, and Face ID-locked Show all codes.",
+      caption: "Who’s calling? screen with pinned family members, groups, and Face ID–locked Show all codes."
     },
     words: {
       src: "./screenshots/screen-teddy.png",
-      alt: "Real iPhone screenshot of Teddy's contact page showing two easy-to-say words (slate, clear) on a 5-minute timer.",
-      caption: "2 easy words on a 5-minute timer, easy for older parents to read aloud without rushing."
+      alt: "Real iPhone screenshot of Teddy's contact page showing two everyday words (derby, zest) on a 5-minute timer.",
+      caption: "2 easy words (derby, zest) on a 5-minute timer—easy for older parents to read aloud without rushing."
     },
     shapes: {
       src: "./screenshots/screen-maya.png",
-      alt: "Real iPhone screenshot of Maya's contact page showing three patterned colors and shapes (Red Circle, Yellow Star, Green Star) on a 2-minute timer.",
-      caption: "Large patterned colors and shapes for young kids or color-blind family members."
+      alt: "Real iPhone screenshot of Maya's contact page showing three patterned colors and shapes (Green Circle, Blue Square, Blue Triangle) on a 2-minute timer.",
+      caption: "Large patterned colors and shapes for young kids who can’t read yet or color-blind family members."
     },
     group: {
       src: "./screenshots/screen-group.png",
-      alt: "Real iPhone screenshot of the My Family group page showing one shared 6-digit code, Copy with time, and 10-minute invite QR/link buttons.",
-      caption: "One shared code everyone in a family chat can check in unison."
+      alt: "Real iPhone screenshot of the My Family shared group page showing code 128 332, Copy with time, and Check an older code.",
+      caption: "Shared group code (128 332) with Copy with time and Check an older code for family chats."
     },
     child: {
       src: "./screenshots/screen-child.png",
       alt: "Real iPhone screenshot of Family OTP Limited access mode showing large round contact buttons and a locked Settings icon.",
-      caption: "Big buttons and PIN-locked settings for kids, older relatives, or simplified phones."
+      caption: "Big photo buttons and PIN-locked settings for kids, older relatives, or simplified phones."
     }
   };
 
@@ -89,7 +147,7 @@
     });
   });
 
-  // 3. Mobile navigation toggle
+  // 4. Mobile navigation toggle
   const navToggle = document.getElementById("navToggle");
   const mobileNav = document.getElementById("mobileNav");
 

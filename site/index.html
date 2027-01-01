@@ -16,11 +16,16 @@
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://familyotp.com/" />
-  <meta property="og:image" content="https://familyotp.com/icon.png" />
+  <meta property="og:image" content="https://familyotp.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://familyotp.com/og-image.png" />
   <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-itunes-app" content="app-id=6853100191" />
   <link rel="icon" type="image/png" href="./favicon.png" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -29,6 +34,7 @@
     "applicationCategory": "SecurityApplication",
     "operatingSystem": "iOS, iPadOS, Android",
     "url": "https://familyotp.com/",
+    "downloadUrl": "https://apps.apple.com/us/app/family-otp/id6853100191",
     "image": "https://familyotp.com/icon.png",
     "license": "https://www.gnu.org/licenses/agpl-3.0.html",
     "codeRepository": "https://github.com/funkhouserw/familyotp-public",
@@ -90,83 +96,83 @@
 
   <main id="main-content">
     <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <h1>
-            Make sure the
-            <span class="sr-only">call, video call, Zoom, or text</span>
-            <span class="rotating-channel" id="rotatingChannel" aria-hidden="true">call</span>
-            is really from them.
+      <div class="container">
+        <div class="hero-centered">
+          <h1 class="hero-title">
+            <span class="hero-title-static">Make sure it’s really them</span>
+            <span class="sr-only"> on every call, video call, Zoom, or text.</span>
+            <span class="channel-reel" id="channelReel" aria-hidden="true">
+              <span class="channel-item is-active">on every call.</span>
+              <span class="channel-item">on every video call.</span>
+              <span class="channel-item">on every Zoom.</span>
+              <span class="channel-item">in every text.</span>
+            </span>
           </h1>
-          <p class="lead">
-            Scammers can spoof caller ID and clone a family member’s voice from a few seconds of audio. Family OTP shows the same changing code on both phones, using numbers, everyday words, or colored shapes. Ask who’s reaching out to read theirs before you panic or send money.
+          <p class="lead hero-lead">
+            Two-factor authentication for people. Family OTP puts the same changing code on both phones—numbers, everyday words, or colored shapes—completely offline, so you can verify who’s calling before you panic or send money.
           </p>
 
-          <div class="cta-row">
-            <a class="btn btn-primary" href="#how">See how it works</a>
-            <a class="btn btn-secondary" href="#download">Where to download</a>
+          <div class="cta-row cta-row-center">
+            <a
+              class="app-store-badge-link"
+              href="https://apps.apple.com/us/app/family-otp/id6853100191"
+              aria-label="Download Family OTP on the App Store"
+            >
+              <picture>
+                <source srcset="./app-store-badge-white.svg" media="(prefers-color-scheme: dark)" />
+                <img src="./app-store-badge-black.svg" alt="Download on the App Store" width="144" height="48" />
+              </picture>
+            </a>
+            <a class="btn btn-secondary" href="#how">See how it works</a>
           </div>
 
-          <div class="store-badges" aria-label="Platform availability">
-            <span class="store-badge">App Store (iPhone &amp; iPad) · Coming soon</span>
+          <div class="store-badges store-badges-hero" aria-label="Platform availability">
+            <span class="store-badge">Free for iPhone &amp; iPad</span>
             <span class="store-badge">Google Play (Android) · Coming soon</span>
           </div>
         </div>
 
-        <aside class="iphone-showcase" aria-label="Real iPhone screenshots of Family OTP">
-          <div class="iphone-device">
-            <span class="iphone-btn iphone-btn-action" aria-hidden="true"></span>
-            <span class="iphone-btn iphone-btn-vol-up" aria-hidden="true"></span>
-            <span class="iphone-btn iphone-btn-vol-down" aria-hidden="true"></span>
-            <span class="iphone-btn iphone-btn-power" aria-hidden="true"></span>
-
-            <div class="iphone-screen">
-              <div class="ios-statusbar" aria-hidden="true">
-                <span class="ios-time">9:41</span>
-                <span class="ios-island"></span>
-                <span class="ios-indicators">
-                  <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
-                    <rect x="0" y="7" width="3" height="4" rx="0.9" />
-                    <rect x="4.3" y="5" width="3" height="6" rx="0.9" />
-                    <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.9" />
-                    <rect x="12.9" y="0" width="3" height="11" rx="0.9" />
-                  </svg>
-                  <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor">
-                    <path d="M8 9.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Zm0-3.3c1.8 0 3.4.7 4.6 1.9l-1.3 1.3A4.6 4.6 0 0 0 8 7.7c-1.3 0-2.4.5-3.3 1.4L3.4 7.8A6.5 6.5 0 0 1 8 5.9Zm0-3.3c2.7 0 5.1 1 7 2.8l-1.3 1.3A8 8 0 0 0 8 4.4c-2.2 0-4.2.9-5.7 2.3L1 5.4A9.8 9.8 0 0 1 8 2.6Z" />
-                  </svg>
-                  <svg width="24" height="11" viewBox="0 0 25 12" fill="none">
-                    <rect x="0.7" y="0.9" width="20.6" height="10.2" rx="2.6" stroke="currentColor" stroke-width="1.2" opacity="0.4" />
-                    <rect x="2.4" y="2.6" width="17.2" height="6.8" rx="1.3" fill="currentColor" />
-                    <path d="M23 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8Z" fill="currentColor" opacity="0.45" />
-                  </svg>
-                </span>
-              </div>
-
-              <div class="iphone-viewport" id="shot-panel" role="tabpanel" aria-labelledby="shot-tab-home">
-                <img
-                  id="appScreenshot"
-                  src="./screenshots/screen-home.png"
-                  alt="Real iPhone screenshot of Family OTP Contacts screen showing live codes for Ben, Maya, Sarah, and the My Family shared group code."
-                  width="780"
-                  height="1688"
-                />
-              </div>
-
-              <div class="ios-homebar" aria-hidden="true"><span></span></div>
+        <figure class="hero-video-stage">
+          <div class="video-frame">
+            <video
+              id="heroVideo"
+              class="hero-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="./media/familyotp-call-poster.jpg"
+              width="1280"
+              height="720"
+              aria-label="20-second demo showing Ben calling Mom, reading his live code 608 914 first, Mom confirming the match on her phone, and switching between numbers, everyday words, and colored shapes"
+            >
+              <source src="./media/familyotp-call.mp4" type="video/mp4" />
+            </video>
+            <div class="video-controls" role="group" aria-label="Demo video controls">
+              <button type="button" class="video-ctrl-btn" id="heroVideoToggle" aria-pressed="false" aria-label="Pause demo video">
+                <svg class="ctrl-icon-pause" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="3" y="2.5" width="3.5" height="11" rx="1" />
+                  <rect x="9.5" y="2.5" width="3.5" height="11" rx="1" />
+                </svg>
+                <svg class="ctrl-icon-play" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M4 2.8a.8.8 0 0 1 1.22-.68l8.4 5.2a.8.8 0 0 1 0 1.36l-8.4 5.2A.8.8 0 0 1 4 13.2V2.8Z" />
+                </svg>
+                <span class="ctrl-label">Pause</span>
+              </button>
+              <button type="button" class="video-ctrl-btn" id="heroVideoReplay" aria-label="Restart demo video">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9L2.5 5.7" />
+                  <path d="M2.5 2.5v3.2h3.2" />
+                </svg>
+                <span>Replay</span>
+              </button>
             </div>
           </div>
-
-          <div class="shot-tabs" role="tablist" aria-label="Real app screenshots">
-            <button type="button" class="shot-tab active" id="shot-tab-home" data-shot="home" role="tab" tabindex="0" aria-selected="true" aria-controls="shot-panel">Contacts</button>
-            <button type="button" class="shot-tab" id="shot-tab-words" data-shot="words" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Words</button>
-            <button type="button" class="shot-tab" id="shot-tab-shapes" data-shot="shapes" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Shapes</button>
-            <button type="button" class="shot-tab" id="shot-tab-group" data-shot="group" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Family Group</button>
-            <button type="button" class="shot-tab" id="shot-tab-child" data-shot="child" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Limited access</button>
-          </div>
-          <p class="shot-caption" id="shotCaption">
-            Contacts screen with live codes unlocked for family members and a shared group code.
-          </p>
-        </aside>
+          <figcaption class="video-caption">
+            20-second demo: Ben calls Mom, reads his live code first, and Mom checks it on her phone — 100% offline.
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -187,6 +193,248 @@
         <div class="promise-item">
           <strong>Open source (AGPL-3.0)</strong>
           <span>Inspect every line on <a class="text-link" href="https://github.com/funkhouserw/familyotp-public">GitHub</a>.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="formats">
+      <div class="container">
+        <div class="section-head">
+          <h2>A code for everyone in the family</h2>
+          <p>
+            Pick a different code style and refresh timer for each person—from two calm words for Grandpa to patterned shapes for a five-year-old.
+          </p>
+        </div>
+
+        <div class="persona-grid">
+          <article class="persona-card">
+            <div class="persona-shot">
+              <div class="mini-phone-frame">
+                <div class="mini-ios-bar" aria-hidden="true">
+                  <span class="mini-ios-time">9:41</span>
+                  <span class="mini-ios-island"></span>
+                  <span class="mini-ios-spacer"></span>
+                </div>
+                <img
+                  class="mini-phone-screen"
+                  src="./screenshots/screen-teddy.png"
+                  alt="Real iPhone screenshot of Teddy's contact page showing two everyday words (derby, zest) on a 5-minute timer."
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div class="persona-body">
+              <span class="persona-tag">2 easy words · 5-min timer</span>
+              <h3>Calm for older parents</h3>
+              <p>Big, everyday words on a 2- or 5-minute timer—easy to hear over speakerphone without ever feeling rushed.</p>
+            </div>
+          </article>
+
+          <article class="persona-card">
+            <div class="persona-shot">
+              <div class="mini-phone-frame">
+                <div class="mini-ios-bar" aria-hidden="true">
+                  <span class="mini-ios-time">9:41</span>
+                  <span class="mini-ios-island"></span>
+                  <span class="mini-ios-spacer"></span>
+                </div>
+                <img
+                  class="mini-phone-screen"
+                  src="./screenshots/screen-maya.png"
+                  alt="Real iPhone screenshot of Maya's contact page showing three patterned shapes: Green Circle, Blue Square, Blue Triangle."
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div class="persona-body">
+              <span class="persona-tag">Patterned shapes · Limited access</span>
+              <h3>Clear for young kids</h3>
+              <p>Colors and shapes with distinct fill patterns for kids who can’t read yet and color-blind readers, plus a PIN-locked simplified mode.</p>
+            </div>
+          </article>
+
+          <article class="persona-card">
+            <div class="persona-shot">
+              <div class="mini-phone-frame">
+                <div class="mini-ios-bar" aria-hidden="true">
+                  <span class="mini-ios-time">9:41</span>
+                  <span class="mini-ios-island"></span>
+                  <span class="mini-ios-spacer"></span>
+                </div>
+                <img
+                  class="mini-phone-screen"
+                  src="./screenshots/screen-mycodes.png"
+                  alt="Real iPhone screenshot of My codes showing live outgoing codes for My Family (128 332), Ben (040 416), Maya's shapes, and Teddy's words."
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div class="persona-body">
+              <span class="persona-tag">Per-person &amp; group codes</span>
+              <h3>Fast for everyday calls</h3>
+              <p>Every contact gets a unique code nobody else can reuse—plus optional shared group codes and timestamped codes for texts and emails.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how">
+      <div class="container">
+        <div class="section-head">
+          <h2>How it works</h2>
+          <p>
+            Pair once in under a minute. After that, both phones stay in sync using the clock alone.
+          </p>
+        </div>
+
+        <ol class="steps-grid">
+          <li class="step-item">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">1</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <path d="M14 14h3v3h-3zM20 14v3M14 20h6" />
+                </svg>
+              </span>
+            </div>
+            <h3>Pair once</h3>
+            <p>Share a temporary QR code (in person or as an image) or text 4 silly sentences. Your secret never travels in the message.</p>
+          </li>
+
+          <li class="step-item">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">2</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="8" r="3" />
+                  <rect x="14" y="5" width="6" height="6" rx="1" />
+                  <path d="M12 14l4 6H8l4-6z" />
+                </svg>
+              </span>
+            </div>
+            <h3>Pick a style</h3>
+            <p>Numbers, simple words, or colored shapes, refreshing every 30 seconds to 5 minutes per person.</p>
+          </li>
+
+          <li class="step-item">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">3</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M8.5 12.2l2.4 2.4 4.8-5" />
+                </svg>
+              </span>
+            </div>
+            <h3>Whoever called goes first</h3>
+            <p>Ask the caller to read their code first, then open their name to confirm it matches.</p>
+          </li>
+
+          <li class="step-item">
+            <div class="step-head">
+              <span class="step-num" aria-hidden="true">4</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+            </div>
+            <h3>Stay 100% offline</h3>
+            <p>Both phones generate matching codes from the clock alone. No internet, account, or cloud.</p>
+          </li>
+        </ol>
+
+        <div class="explorer-split">
+          <div class="explorer-copy">
+            <h3>Explore the app</h3>
+            <p class="body-copy">
+              Tap through real iPhone screens from Family OTP—no mockups, no hidden menus, no accounts.
+            </p>
+            <div class="explorer-extras">
+              <div class="extra-block">
+                <h4>Group codes</h4>
+                <p>One shared code for a family chat (less secure than 1-on-1). Tap ••• to invite or rotate.</p>
+              </div>
+              <div class="extra-block">
+                <h4>Older texts &amp; emails</h4>
+                <p>Tap “Copy with time” to stamp a message, then verify it later.</p>
+              </div>
+              <div class="extra-block">
+                <h4>Limited access mode &amp; paper backups</h4>
+                <p>Big photo buttons with a PIN lock for kids or older relatives, plus 3 paper backup phrases if a phone dies.</p>
+              </div>
+            </div>
+            <p class="body-copy guide-cta-line">
+              Want step-by-step setup, screenshots, and tips for parents and kids? <a class="text-link" href="./guide/">Read the full guide</a>.
+            </p>
+          </div>
+
+          <aside class="iphone-showcase" aria-label="Real iPhone screenshots of Family OTP">
+            <div class="iphone-device">
+              <span class="iphone-btn iphone-btn-action" aria-hidden="true"></span>
+              <span class="iphone-btn iphone-btn-vol-up" aria-hidden="true"></span>
+              <span class="iphone-btn iphone-btn-vol-down" aria-hidden="true"></span>
+              <span class="iphone-btn iphone-btn-power" aria-hidden="true"></span>
+
+              <div class="iphone-screen">
+                <div class="ios-statusbar" aria-hidden="true">
+                  <span class="ios-time">9:41</span>
+                  <span class="ios-island"></span>
+                  <span class="ios-indicators">
+                    <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+                      <rect x="0" y="7" width="3" height="4" rx="0.9" />
+                      <rect x="4.3" y="5" width="3" height="6" rx="0.9" />
+                      <rect x="8.6" y="2.5" width="3" height="8.5" rx="0.9" />
+                      <rect x="12.9" y="0" width="3" height="11" rx="0.9" />
+                    </svg>
+                    <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor">
+                      <path d="M8 9.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Zm0-3.3c1.8 0 3.4.7 4.6 1.9l-1.3 1.3A4.6 4.6 0 0 0 8 7.7c-1.3 0-2.4.5-3.3 1.4L3.4 7.8A6.5 6.5 0 0 1 8 5.9Zm0-3.3c2.7 0 5.1 1 7 2.8l-1.3 1.3A8 8 0 0 0 8 4.4c-2.2 0-4.2.9-5.7 2.3L1 5.4A9.8 9.8 0 0 1 8 2.6Z" />
+                    </svg>
+                    <svg width="24" height="11" viewBox="0 0 25 12" fill="none">
+                      <rect x="0.7" y="0.9" width="20.6" height="10.2" rx="2.6" stroke="currentColor" stroke-width="1.2" opacity="0.4" />
+                      <rect x="2.4" y="2.6" width="17.2" height="6.8" rx="1.3" fill="currentColor" />
+                      <path d="M23 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8Z" fill="currentColor" opacity="0.45" />
+                    </svg>
+                  </span>
+                </div>
+
+                <div class="iphone-viewport" id="shot-panel" role="tabpanel" aria-labelledby="shot-tab-mycodes">
+                  <img
+                    id="appScreenshot"
+                    src="./screenshots/screen-mycodes.png"
+                    alt="Real iPhone screenshot of My codes showing live outgoing codes for My Family (128 332), Ben (040 416), Maya's shapes, and Teddy's words (piano, coral)."
+                    width="780"
+                    height="1688"
+                  />
+                </div>
+
+                <div class="ios-homebar" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
+
+            <div class="shot-tabs" role="tablist" aria-label="Real app screenshots">
+              <button type="button" class="shot-tab active" id="shot-tab-mycodes" data-shot="mycodes" role="tab" tabindex="0" aria-selected="true" aria-controls="shot-panel">My codes</button>
+              <button type="button" class="shot-tab" id="shot-tab-home" data-shot="home" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Contacts</button>
+              <button type="button" class="shot-tab" id="shot-tab-words" data-shot="words" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Words</button>
+              <button type="button" class="shot-tab" id="shot-tab-shapes" data-shot="shapes" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Shapes</button>
+              <button type="button" class="shot-tab" id="shot-tab-group" data-shot="group" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Family Group</button>
+              <button type="button" class="shot-tab" id="shot-tab-child" data-shot="child" role="tab" tabindex="-1" aria-selected="false" aria-controls="shot-panel">Limited access</button>
+            </div>
+            <p class="shot-caption" id="shotCaption">
+              Your live outgoing codes—every person gets their own unique code so nobody else can reuse it.
+            </p>
+          </aside>
         </div>
       </div>
     </section>
@@ -224,59 +472,7 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="how">
-      <div class="container">
-        <div class="section-head">
-          <h2>How it works</h2>
-        </div>
-
-        <ol class="steps-grid">
-          <li class="step-item">
-            <span class="step-num" aria-hidden="true">1</span>
-            <h3>Pair once</h3>
-            <p>Share a temporary QR code (in person or as an image) or text 4 silly sentences.</p>
-          </li>
-
-          <li class="step-item">
-            <span class="step-num" aria-hidden="true">2</span>
-            <h3>Pick a style</h3>
-            <p>Numbers, simple words, or colored shapes, refreshing every 30 seconds to 5 minutes.</p>
-          </li>
-
-          <li class="step-item">
-            <span class="step-num" aria-hidden="true">3</span>
-            <h3>Check in seconds</h3>
-            <p>Whoever called reads their code first. Open their name to match it.</p>
-          </li>
-
-          <li class="step-item">
-            <span class="step-num" aria-hidden="true">4</span>
-            <h3>Stay offline</h3>
-            <p>Both phones stay in sync using the clock alone. No internet or account.</p>
-          </li>
-        </ol>
-
-        <div class="extras-row">
-          <div class="extra-block">
-            <h3>Group codes</h3>
-            <p>One shared code for a family chat (less secure than 1-on-1). Tap ••• to invite or rotate.</p>
-          </div>
-          <div class="extra-block">
-            <h3>Older texts &amp; emails</h3>
-            <p>Tap “Copy with time” to stamp a message, then verify it later.</p>
-          </div>
-          <div class="extra-block">
-            <h3>Limited access mode &amp; paper backups</h3>
-            <p>Big photo buttons with a PIN lock for kids or older relatives, plus 3 paper backup phrases if a phone dies.</p>
-          </div>
-        </div>
-        <p class="body-copy guide-cta-line">
-          Want step-by-step setup, screenshots, and tips for parents and kids? <a class="text-link" href="./guide/">Read the full guide</a>.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="privacy">
+    <section class="section section-alt" id="privacy">
       <div class="container split-grid">
         <div>
           <h2>Privacy</h2>
@@ -292,6 +488,9 @@
           <p class="body-copy">
             Read our full <a class="text-link" href="./privacy.html">Privacy Policy</a>, <a class="text-link" href="./terms.html">Terms of Use</a>, and <a class="text-link" href="./limitations.html">Limitations of Family OTP</a>.
           </p>
+          <div class="limits-callout">
+            <strong>Honest limits:</strong> A matching code can’t stop someone being pressured on a second line, a live relayed code, or a stolen unlocked phone. If a call involves money or secrecy, always hang up and call back on a saved number. <a class="text-link" href="./limitations.html">Read full limitations</a>.
+          </div>
         </div>
 
         <div class="spec-panel">
@@ -309,18 +508,27 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="download">
+    <section class="section" id="download">
       <div class="container narrow download-box">
         <h2>Get Family OTP</h2>
         <p class="body-lg">
-          Coming soon as a free download for iPhone, iPad, and Android.
+          Free download for iPhone and iPad. Android coming soon.
         </p>
         <div class="store-badges store-badges-center" aria-label="Store availability">
-          <span class="store-badge store-badge-lg">App Store (iPhone &amp; iPad) · Coming soon</span>
+          <a
+            class="app-store-badge-link app-store-badge-link-lg"
+            href="https://apps.apple.com/us/app/family-otp/id6853100191"
+            aria-label="Download Family OTP on the App Store"
+          >
+            <picture>
+              <source srcset="./app-store-badge-white.svg" media="(prefers-color-scheme: dark)" />
+              <img src="./app-store-badge-black.svg" alt="Download on the App Store" width="156" height="52" />
+            </picture>
+          </a>
           <span class="store-badge store-badge-lg">Google Play (Android) · Coming soon</span>
         </div>
         <p class="muted-note">
-          Questions or want a note when it launches? Email <a class="text-link" href="mailto:support@familyotp.com">support@familyotp.com</a>.
+          Questions or want a note when Android launches? Email <a class="text-link" href="mailto:support@familyotp.com">support@familyotp.com</a>.
         </p>
       </div>
     </section>
@@ -341,6 +549,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
